@@ -1,14 +1,15 @@
 # agent-skills
 
-Skill para agentes de IA que deben crear, revisar o refactorizar proyectos TypeScript en monorepo usando Bun o pnpm, con DDD, arquitectura hexagonal, PostgreSQL y un estilo funcional.
+Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm usando DDD funcional, arquitectura hexagonal, PostgreSQL y límites backend estrictos.
 
-## Qué contiene
+## Skill incluida
 
 ```txt
 skills/
   bun-pnpm-ddd-architecture/
     SKILL.md
     references/
+      aggregate-design.md
       architecture-principles.md
       functional-ddd-guidelines.md
       monorepo-structure.md
@@ -25,40 +26,39 @@ skills/
       file-utils.mjs
 ```
 
-## Cómo instalar esta skill
+## Qué resuelve
 
-### Opción 1: si publicas este repositorio en GitHub
+- Diseñar monorepos con `apps/` y `packages/`.
+- Separar dominio, aplicación e infraestructura por módulo.
+- Modelar aggregates, factories y transitions sin clases innecesarias.
+- Usar `Readonly` para proteger el dominio sin crear setters funcionales para cada campo.
+- Mantener use cases legibles con `if`, early returns y variables locales cuando sea más claro.
+- Definir contratos entre backends sin importar módulos internos.
+- Decidir dónde viven migrations PostgreSQL.
+- Detectar señales de código espagueti y acoplamiento.
 
-Después de subirlo a GitHub, instala la skill con:
+## Principios de la skill
+
+1. Programación funcional por defecto.
+2. Clases solo cuando un framework, SDK o interoperabilidad lo requiera.
+3. Bun y pnpm son los únicos package managers soportados.
+4. Cada backend posee sus módulos, dominio y migrations.
+5. `packages/` comparte herramientas, contratos y kernel genérico, no entidades de negocio internas.
+6. Los módulos se comunican por puertos, contratos y eventos.
+7. Los aggregates son fronteras de consistencia, no contenedores de colecciones enormes.
+
+## Instalación local
+
+Para usarla como skill local de Codex:
 
 ```bash
-npx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture
+mkdir -p ~/.codex/skills
+cp -R skills/bun-pnpm-ddd-architecture ~/.codex/skills/
 ```
 
-### Opción 2: instalación manual en Claude Code
+Si usas otro agente compatible con skills, copia la carpeta `skills/bun-pnpm-ddd-architecture/` al directorio de skills de ese agente.
 
-```bash
-mkdir -p ~/.claude/skills
-cp -r skills/bun-pnpm-ddd-architecture ~/.claude/skills/
-```
-
-### Opción 3: usarla en Cursor, Copilot Chat u otro agente
-
-Copia el contenido de:
-
-```txt
-skills/bun-pnpm-ddd-architecture/SKILL.md
-```
-
-y adjunta también, cuando sea necesario, los archivos dentro de:
-
-```txt
-skills/bun-pnpm-ddd-architecture/references/
-```
-
-## Cómo pedirle al agente que use la skill
-
-Ejemplos de prompts:
+## Prompts de ejemplo
 
 ```txt
 Usa la skill bun-pnpm-ddd-architecture para crear la estructura DDD de mi monorepo con Bun.
@@ -73,52 +73,63 @@ Revisa mi proyecto con la skill bun-pnpm-ddd-architecture y dime si estoy rompie
 ```
 
 ```txt
-Usa la skill bun-pnpm-ddd-architecture para decirme dónde deben ir los migrations si uso PostgreSQL con Bun SQL.
+Usa la skill bun-pnpm-ddd-architecture para modelar aggregates sin clases y sin código críptico.
 ```
 
 ```txt
-Convierte este módulo con servicios gigantes a DDD funcional usando la skill bun-pnpm-ddd-architecture.
+Usa la skill bun-pnpm-ddd-architecture para decidir dónde deben ir mis migrations PostgreSQL.
 ```
 
-## Scripts incluidos
+## Scripts
 
-### Generar estructura base
+Generar estructura base con Bun:
 
 ```bash
 node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs \
-  --target ./my-platform \
+  --target ./tmp/example-bun \
   --package-manager bun \
   --backends commerce,payments \
   --frontend frontend
 ```
 
-Con pnpm:
+Generar estructura base con pnpm:
 
 ```bash
 node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs \
-  --target ./my-platform \
+  --target ./tmp/example-pnpm \
   --package-manager pnpm \
   --backends commerce,payments \
   --frontend frontend
 ```
 
-### Validar una estructura existente
+Validar una estructura existente:
 
 ```bash
-node skills/bun-pnpm-ddd-architecture/scripts/validate-structure.mjs --target ./my-platform
+node skills/bun-pnpm-ddd-architecture/scripts/validate-structure.mjs --target ./tmp/example-bun
 ```
 
-El validador no reemplaza una revisión humana. Busca señales fuertes de mala arquitectura: entidades compartidas en `packages/`, imports cruzados entre backends, uso de infraestructura dentro del dominio, carpetas de migrations en lugares sospechosos y estructura incompleta por módulo.
+El validador no reemplaza una revisión humana. Busca señales fuertes: entidades de negocio en `packages/`, imports cruzados entre backends, infraestructura dentro de `domain/`, clases innecesarias, services sospechosos, mutaciones en dominio y aggregates incompletos.
 
-## Principios obligatorios de esta skill
+## Desarrollo
 
-1. El estilo por defecto es programación funcional en TypeScript.
-2. No usar clases salvo que sea absolutamente necesario.
-3. Usar Bun o pnpm. No proponer Yarn.
-4. Cada backend debe ser dueño de su dominio, módulos y migrations.
-5. `packages/` comparte herramientas, contratos y kernel genérico, no entidades de negocio internas.
-6. Los módulos se comunican por puertos, contratos y eventos, no por imports internos directos.
-7. La estructura debe asumir proyectos grandes y complejos, no una versión “simple” reducida.
+Ejecutar una prueba rápida de generación y validación:
+
+```bash
+npm run generate:example:bun
+npm run validate:example:bun
+npm run generate:example:pnpm
+npm run validate:example:pnpm
+```
+
+Los scripts deben escribir mensajes de estado en stderr y JSON parseable en stdout.
+
+## Mantenimiento
+
+- Mantén `SKILL.md` corto y usa `references/` para ejemplos extensos.
+- Actualiza `aggregate-design.md` cuando cambien reglas de aggregates, factories o transitions.
+- Mantén ejemplos funcionales, legibles y sin clases salvo justificación explícita.
+- No agregues ejemplos de Yarn.
+- No pongas `Order`, `Payment`, `Customer`, `Product` ni otras entidades de negocio en `packages/`.
 
 ## Licencia
 

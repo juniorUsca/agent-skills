@@ -60,6 +60,7 @@ orders/
 │   │   └── order-status.vo.ts
 │   ├── aggregates/
 │   │   ├── order.aggregate.ts
+│   │   ├── order.factory.ts
 │   │   └── order.transitions.ts
 │   ├── events/
 │   │   ├── order-created.domain-event.ts
@@ -135,6 +136,7 @@ payments/
 │   │   └── provider-transaction-id.vo.ts
 │   ├── aggregates/
 │   │   ├── payment.aggregate.ts
+│   │   ├── payment.factory.ts
 │   │   └── payment.transitions.ts
 │   ├── events/
 │   │   ├── payment-created.domain-event.ts
@@ -190,6 +192,23 @@ payments/
 └── index.ts
 ```
 
+## Aggregate file responsibilities
+
+Use this split for aggregates that own state transitions:
+
+```txt
+domain/aggregates/
+├── payment.aggregate.ts
+├── payment.factory.ts
+└── payment.transitions.ts
+```
+
+- `*.aggregate.ts` defines the aggregate data, statuses, and domain event types.
+- `*.factory.ts` creates new aggregates and reconstitutes snapshots from persistence.
+- `*.transitions.ts` changes aggregate state through business rules.
+
+See `aggregate-design.md` for full examples and rules for child entities, `Readonly`, and large collections.
+
 ## Additional common modules
 
 ### Inventory
@@ -197,7 +216,10 @@ payments/
 ```txt
 inventory/
 ├── domain/
-│   ├── aggregates/stock.aggregate.ts
+│   ├── aggregates/
+│   │   ├── stock.aggregate.ts
+│   │   ├── stock.factory.ts
+│   │   └── stock.transitions.ts
 │   ├── value-objects/stock-quantity.vo.ts
 │   ├── events/stock-reserved.domain-event.ts
 │   ├── repositories/stock.repository.ts

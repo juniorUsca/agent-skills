@@ -126,6 +126,48 @@ export type Order = Readonly<{
 }>;
 ```
 
+`apps/backend-commerce/src/modules/orders/domain/aggregates/order.factory.ts`:
+
+```ts
+import type { DomainError } from "@platform/shared-kernel/domain-error";
+import { err, ok, type Result } from "@platform/shared-kernel/result";
+import type { CustomerId, Order, OrderId, OrderItem } from "./order.aggregate";
+
+export type CreateOrderInput = Readonly<{
+  id: OrderId;
+  customerId: CustomerId;
+  items: readonly OrderItem[];
+}>;
+
+export const createOrder = (
+  input: CreateOrderInput,
+): Result<Order, DomainError> => {
+  if (input.items.length === 0) {
+    return err({
+      code: "ORDER_REQUIRES_ITEMS",
+      message: "Order must have at least one item",
+    });
+  }
+
+  const order: Order = {
+    id: input.id,
+    customerId: input.customerId,
+    items: input.items,
+    status: "DRAFT",
+    domainEvents: [
+      { type: "ORDER_CREATED", orderId: input.id, occurredAt: new Date() },
+    ],
+  };
+
+  return ok(order);
+};
+
+export const reconstituteOrder = (snapshot: Order): Order => ({
+  ...snapshot,
+  domainEvents: [],
+});
+```
+
 `apps/backend-commerce/src/modules/orders/domain/aggregates/order.transitions.ts`:
 
 ```ts
@@ -168,14 +210,16 @@ export const markOrderAsPaid = (order: Order): Result<Order, DomainError> => {
     });
   }
 
-  return ok({
+  const paidOrder: Order = {
     ...order,
     status: "PAID",
     domainEvents: [
       ...order.domainEvents,
       { type: "ORDER_PAID", orderId: order.id, occurredAt: new Date() },
     ],
-  });
+  };
+
+  return ok(paidOrder);
 };
 ```
 
@@ -275,16 +319,19 @@ export const makePayOrderUseCase =
 
     if (!payment.ok) return payment;
 
-    const nextOrder = payment.value.status === "APPROVED"
-      ? markOrderAsPaid(pending.value)
-      : ok(pending.value);
+    let nextOrder = pending.value;
 
-    if (!nextOrder.ok) return nextOrder;
+    if (payment.value.status === "APPROVED") {
+      const paid = markOrderAsPaid(nextOrder);
+      if (!paid.ok) return paid;
 
-    await deps.orderRepository.save(nextOrder.value);
-    await deps.eventBus.publish(nextOrder.value.domainEvents);
+      nextOrder = paid.value;
+    }
 
-    return ok({ orderId: nextOrder.value.id, status: nextOrder.value.status });
+    await deps.orderRepository.save(nextOrder);
+    await deps.eventBus.publish(nextOrder.domainEvents);
+
+    return ok({ orderId: nextOrder.id, status: nextOrder.status });
   };
 ```
 

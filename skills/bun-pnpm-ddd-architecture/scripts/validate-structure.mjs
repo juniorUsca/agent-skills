@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { readFile } from "node:fs/promises";
 import { listFilesRecursive, pathExists } from "../lib/file-utils.mjs";
 
@@ -18,6 +18,14 @@ const readJsonIfExists = async (path) => {
 };
 
 const containsAny = (text, values) => values.some((value) => text.includes(value));
+
+const mutableDomainOperations = [
+  ".push(",
+  ".pop(",
+  ".splice(",
+  ".sort(",
+  ".reverse(",
+];
 
 const main = async () => {
   const { target } = parseArgs(process.argv.slice(2));
@@ -73,6 +81,10 @@ const main = async () => {
       issues.push(issue("error", "DOMAIN_INFRA_IMPORT", "Domain code appears to import or use infrastructure/runtime APIs", rel));
     }
 
+    if (rel.includes("/domain/") && containsAny(text, mutableDomainOperations)) {
+      issues.push(issue("warning", "DOMAIN_MUTATION", "Mutable array operation detected in domain. Prefer immutable updates", rel));
+    }
+
     if (rel.includes("apps/backend-") && containsAny(text, ["../backend-", "../../backend-", "../../../backend-"])) {
       issues.push(issue("error", "CROSS_BACKEND_IMPORT", "Backend appears to import another backend internals", rel));
     }
@@ -87,6 +99,25 @@ const main = async () => {
 
     if (/Service\.ts$|service\.ts$/.test(rel) && !rel.includes("/domain/services/") && !rel.includes("/application/services/")) {
       issues.push(issue("warning", "SUSPICIOUS_SERVICE", "Service file outside explicit DDD service folders", rel));
+    }
+  }
+
+  const aggregateFiles = tsFiles.filter((file) => {
+    const rel = relative(target, file);
+    return /\/domain\/aggregates\/[^/]+\.aggregate\.ts$/.test(rel);
+  });
+
+  for (const aggregateFile of aggregateFiles) {
+    const aggregateDir = dirname(aggregateFile);
+    const aggregateName = basename(aggregateFile, ".aggregate.ts");
+    const rel = relative(target, aggregateFile);
+
+    if (!(await pathExists(join(aggregateDir, `${aggregateName}.factory.ts`)))) {
+      issues.push(issue("warning", "MISSING_AGGREGATE_FACTORY", "Aggregate is missing a sibling factory file", rel));
+    }
+
+    if (!(await pathExists(join(aggregateDir, `${aggregateName}.transitions.ts`)))) {
+      issues.push(issue("warning", "MISSING_AGGREGATE_TRANSITIONS", "Aggregate is missing a sibling transitions file", rel));
     }
   }
 

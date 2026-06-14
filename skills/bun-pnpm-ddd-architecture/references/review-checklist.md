@@ -29,10 +29,15 @@ Use this checklist when reviewing or generating a project.
 
 - [ ] Domain uses types and functions by default.
 - [ ] Aggregates are immutable records.
+- [ ] Aggregate creation lives in factories when creation has rules/events.
+- [ ] Aggregate state changes live in transition functions.
 - [ ] Domain transitions are pure functions.
 - [ ] Expected errors use `Result` or tagged unions.
 - [ ] Use cases are factory functions.
 - [ ] Dependencies are passed as parameters.
+- [ ] Use case control flow is readable, with `if` and local variables when clearer than ternaries.
+- [ ] `Readonly` prevents accidental mutation without forcing setter-like functions for every field.
+- [ ] Child entities are changed through the aggregate root when invariants are involved.
 - [ ] No unnecessary classes.
 
 ## Database and migrations
@@ -50,3 +55,5 @@ Use this checklist when reviewing or generating a project.
 - [ ] No generic `utils` hiding business logic.
 - [ ] No business entities in `packages/`.
 - [ ] No domain imports from infrastructure.
+- [ ] No expression-heavy functional code that hides workflow intent.
+- [ ] No always-loaded aggregate fields for very large child collections.

@@ -27,11 +27,17 @@ skills/{skill-name}/
 - Use progressive disclosure: link directly from `SKILL.md` to reference files.
 - Scripts must write status messages to stderr and machine-readable JSON to stdout.
 - Prefer TypeScript/JavaScript examples that use functions, immutable data, factories, ports, and pure domain operations.
+- Prefer readable functional code. Use `if`, early returns, and local workflow variables when they are clearer than nested ternaries or expression-heavy pipelines.
+- Use `Readonly` for domain records, but do not add setter-like functions for every simple field update.
+- Keep aggregate examples split into `*.aggregate.ts`, `*.factory.ts`, and `*.transitions.ts` when the aggregate has creation rules and state transitions.
+- Model child entity changes through aggregate transitions when invariants are involved.
+- Do not model huge child collections as always-loaded aggregate fields; recommend repositories, pagination, streaming, and batches.
 - Do not introduce class-based DDD examples unless the example explicitly explains why a class is unavoidable.
 - Do not add Yarn examples. Only Bun and pnpm are supported.
 - Do not add simplified DDD structures that omit domain/application/infrastructure boundaries.
 - Do not place business entities like `Order`, `Payment`, `Customer`, or `Product` in `packages/`.
 - Do not recommend backend-to-backend imports of internal modules.
+- Do not add README files inside skill folders unless the skill format explicitly requires them; prefer `SKILL.md` plus direct `references/`.
 
 ## Skill Design Intent
 
@@ -57,4 +63,7 @@ When changing examples, verify they still satisfy:
 - No use case importing another backend internals
 - No entity/value object in shared `packages/`
 - No `OrderService` or `PaymentService` god object
+- No setter-style domain function that only wraps `{ ...entity, field }`
+- No expression-heavy functional example that is less readable than simple control flow
+- No aggregate that always loads thousands of child records when metadata or streaming would work
 - Bun and pnpm examples both present where package manager behavior matters

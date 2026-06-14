@@ -52,7 +52,7 @@ Contains pure business rules.
 
 Allowed:
 
-- Aggregates as immutable types and pure transition functions.
+- Aggregates as immutable types, factories, and pure transition functions.
 - Entities as typed records.
 - Value objects as branded/validated types.
 - Domain events.
@@ -114,6 +114,14 @@ infrastructure -> application -> domain
 ```
 
 The domain must not depend on application or infrastructure.
+
+## Aggregate boundaries
+
+An aggregate is a consistency boundary, not a container for every related database row.
+
+Use the aggregate root to protect invariants and coordinate child entities. Do not expose child entity changes directly from application code when the aggregate must decide whether the change is allowed.
+
+Do not load huge child collections into an aggregate by default. Keep large collections behind repositories with pagination, cursors, streams, or batch operations.
 
 ## Ports and adapters
 

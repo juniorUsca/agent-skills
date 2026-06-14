@@ -203,3 +203,102 @@ Correct:
 apps/backend-commerce/src/modules/orders/...
 apps/backend-commerce/src/shared/infrastructure/database.ts
 ```
+
+## 11. Expression-heavy functional code
+
+Incorrect:
+
+```ts
+const nextOrder = payment.value.status === "APPROVED"
+  ? markOrderAsPaid(pending.value)
+  : ok(pending.value);
+```
+
+Why it is bad:
+
+- The workflow is harder to scan.
+- Error handling is hidden inside a conditional expression.
+- Developers may think functional DDD means avoiding normal control flow.
+
+Correct:
+
+```ts
+let nextOrder = pending.value;
+
+if (payment.value.status === "APPROVED") {
+  const paid = markOrderAsPaid(nextOrder);
+  if (!paid.ok) return paid;
+
+  nextOrder = paid.value;
+}
+```
+
+## 12. Setter functions for every field
+
+Incorrect:
+
+```ts
+export const changeCustomerEmail = (
+  customer: Customer,
+  email: Email,
+): Customer => ({
+  ...customer,
+  email,
+});
+```
+
+Why it is bad:
+
+- It recreates OOP setters with functions.
+- It adds ceremony without protecting a business rule.
+- It makes functional DDD feel heavier than necessary.
+
+Correct:
+
+```ts
+const updatedCustomer: Customer = {
+  ...customer,
+  email,
+};
+```
+
+Use named transitions when there is business meaning:
+
+```ts
+verifyCustomerEmail(customer, email);
+rejectPayment(payment, reason);
+approvePayment(payment, providerTransactionId);
+```
+
+## 13. Aggregates that always load huge collections
+
+Incorrect:
+
+```ts
+export type FileMetadata = Readonly<{
+  id: FileId;
+  filename: string;
+  rows: readonly FileRow[];
+}>;
+```
+
+Why it is bad:
+
+- Loading thousands of rows for metadata operations wastes memory.
+- Immutable updates over large arrays can become expensive.
+- The aggregate becomes a data dump instead of a consistency boundary.
+
+Correct:
+
+```ts
+export type FileMetadata = Readonly<{
+  id: FileId;
+  filename: string;
+  status: FileStatus;
+  rowCount: number;
+  validRowCount: number;
+  invalidRowCount: number;
+}>;
+```
+
+Keep large rows behind repositories with pagination, cursors, streams, or batch operations.
