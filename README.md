@@ -1,16 +1,6 @@
-# agent-skill-bun-pnpm-ddd
+# agent-skills
 
 Skill para agentes de IA que deben crear, revisar o refactorizar proyectos TypeScript en monorepo usando Bun o pnpm, con DDD, arquitectura hexagonal, PostgreSQL y un estilo funcional.
-
-## Nombre sugerido del repositorio
-
-`agent-skill-bun-pnpm-ddd`
-
-Otros nombres posibles:
-
-- `functional-ddd-monorepo-skill`
-- `bun-pnpm-ddd-architecture-skill`
-- `ts-functional-ddd-skill`
 
 ## Qué contiene
 
