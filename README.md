@@ -1,5 +1,7 @@
 # agent-skills
 
+[![skills.sh](https://skills.sh/b/juniorUsca/agent-skills)](https://skills.sh/juniorUsca/agent-skills)
+
 Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm usando DDD funcional, arquitectura hexagonal, Postgres por defecto, persistencia configurable y límites backend estrictos.
 
 ## Skill incluida
@@ -51,9 +53,57 @@ skills/
 6. Los módulos se comunican por puertos, contratos y eventos.
 7. Los aggregates son fronteras de consistencia, no contenedores de colecciones enormes.
 
-## Instalación local
+## Instalación con skills.sh
 
-Para usarla como skill local de Codex:
+Instala la skill desde GitHub con el CLI de skills.sh:
+
+```bash
+bunx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture
+```
+
+```bash
+pnpm dlx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture
+```
+
+Para instalarla globalmente:
+
+```bash
+bunx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture --global
+```
+
+```bash
+pnpm dlx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture --global
+```
+
+Para instalarla explícitamente en Codex:
+
+```bash
+bunx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture --agent codex
+```
+
+```bash
+pnpm dlx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture --agent codex
+```
+
+Para ver las skills disponibles en este repositorio sin instalar:
+
+```bash
+bunx skills add juniorUsca/agent-skills --list --full-depth
+```
+
+```bash
+pnpm dlx skills add juniorUsca/agent-skills --list --full-depth
+```
+
+Después de instalar, puedes invocarla por nombre:
+
+```txt
+Usa la skill bun-pnpm-ddd-architecture para revisar mi monorepo.
+```
+
+## Instalación manual
+
+Si no quieres usar el CLI, copia la skill localmente:
 
 ```bash
 mkdir -p ~/.codex/skills
