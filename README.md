@@ -32,13 +32,7 @@ skills/
 Después de subirlo a GitHub, instala la skill con:
 
 ```bash
-npx skills add TU_USUARIO/agent-skill-bun-pnpm-ddd --skill bun-pnpm-ddd-architecture
-```
-
-Ejemplo:
-
-```bash
-npx skills add rosario/agent-skill-bun-pnpm-ddd --skill bun-pnpm-ddd-architecture
+npx skills add juniorUsca/agent-skills --skill bun-pnpm-ddd-architecture
 ```
 
 ### Opción 2: instalación manual en Claude Code
