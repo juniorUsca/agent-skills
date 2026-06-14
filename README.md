@@ -1,6 +1,6 @@
 # agent-skills
 
-Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm usando DDD funcional, arquitectura hexagonal, PostgreSQL y límites backend estrictos.
+Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm usando DDD funcional, arquitectura hexagonal, Postgres por defecto, persistencia configurable y límites backend estrictos.
 
 ## Skill incluida
 
@@ -8,10 +8,13 @@ Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revi
 skills/
   bun-pnpm-ddd-architecture/
     SKILL.md
+    agents/
+      openai.yaml
     references/
       aggregate-design.md
       architecture-principles.md
       functional-ddd-guidelines.md
+      persistence-options.md
       monorepo-structure.md
       packages-and-migrations.md
       module-blueprints.md
@@ -34,7 +37,8 @@ skills/
 - Usar `Readonly` para proteger el dominio sin crear setters funcionales para cada campo.
 - Mantener use cases legibles con `if`, early returns y variables locales cuando sea más claro.
 - Definir contratos entre backends sin importar módulos internos.
-- Decidir dónde viven migrations PostgreSQL.
+- Decidir dónde viven migrations SQL, cambios de schema o definiciones de tablas/infra.
+- Usar Postgres por defecto sin bloquear SQL Server, DynamoDB u otra persistencia.
 - Detectar señales de código espagueti y acoplamiento.
 
 ## Principios de la skill
@@ -42,7 +46,7 @@ skills/
 1. Programación funcional por defecto.
 2. Clases solo cuando un framework, SDK o interoperabilidad lo requiera.
 3. Bun y pnpm son los únicos package managers soportados.
-4. Cada backend posee sus módulos, dominio y migrations.
+4. Cada backend posee sus módulos, dominio y cambios de persistencia.
 5. `packages/` comparte herramientas, contratos y kernel genérico, no entidades de negocio internas.
 6. Los módulos se comunican por puertos, contratos y eventos.
 7. Los aggregates son fronteras de consistencia, no contenedores de colecciones enormes.
@@ -80,6 +84,14 @@ Usa la skill bun-pnpm-ddd-architecture para modelar aggregates sin clases y sin 
 Usa la skill bun-pnpm-ddd-architecture para decidir dónde deben ir mis migrations PostgreSQL.
 ```
 
+```txt
+Usa la skill bun-pnpm-ddd-architecture para crear un monorepo pnpm con backend-commerce y backend-payments usando Microsoft SQL Server. Mantén DDD funcional, repository ports y adapters en infrastructure/persistence/sqlserver.
+```
+
+```txt
+Usa la skill bun-pnpm-ddd-architecture para revisar mi backend con SQL Server. Verifica que ningún use case importe mssql directamente y que las migraciones vivan en el backend dueño de los datos.
+```
+
 ## Scripts
 
 Generar estructura base con Bun:
@@ -88,6 +100,7 @@ Generar estructura base con Bun:
 node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs \
   --target ./tmp/example-bun \
   --package-manager bun \
+  --database postgres \
   --backends commerce,payments \
   --frontend frontend
 ```
@@ -98,9 +111,12 @@ Generar estructura base con pnpm:
 node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs \
   --target ./tmp/example-pnpm \
   --package-manager pnpm \
+  --database sqlserver \
   --backends commerce,payments \
   --frontend frontend
 ```
+
+Los scripts son helpers opcionales. Para proyectos reales, deja que el agente aplique la skill y adapte carpetas/archivos al contexto del proyecto.
 
 Validar una estructura existente:
 
@@ -119,6 +135,8 @@ npm run generate:example:bun
 npm run validate:example:bun
 npm run generate:example:pnpm
 npm run validate:example:pnpm
+npm run generate:example:sqlserver
+npm run validate:example:sqlserver
 ```
 
 Los scripts deben escribir mensajes de estado en stderr y JSON parseable en stdout.
@@ -127,6 +145,7 @@ Los scripts deben escribir mensajes de estado en stderr y JSON parseable en stdo
 
 - Mantén `SKILL.md` corto y usa `references/` para ejemplos extensos.
 - Actualiza `aggregate-design.md` cuando cambien reglas de aggregates, factories o transitions.
+- Actualiza `persistence-options.md` cuando cambien reglas para Postgres, SQL Server, DynamoDB u otra persistencia.
 - Mantén ejemplos funcionales, legibles y sin clases salvo justificación explícita.
 - No agregues ejemplos de Yarn.
 - No pongas `Order`, `Payment`, `Customer`, `Product` ni otras entidades de negocio en `packages/`.

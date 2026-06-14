@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository contains an agent skill for building and reviewing Bun/pnpm TypeScript monorepos using Domain-Driven Design, functional programming, PostgreSQL migrations, and strict backend boundaries.
+This repository contains an agent skill for building and reviewing Bun/pnpm TypeScript monorepos using Domain-Driven Design, functional programming, Postgres by default, configurable persistence, migrations/schema ownership, and strict backend boundaries.
 
 ## Repository Overview
 
@@ -15,6 +15,7 @@ It follows the Agent Skills structure:
 ```txt
 skills/{skill-name}/
   SKILL.md
+  agents/
   scripts/
   references/
   lib/
@@ -32,6 +33,8 @@ skills/{skill-name}/
 - Keep aggregate examples split into `*.aggregate.ts`, `*.factory.ts`, and `*.transitions.ts` when the aggregate has creation rules and state transitions.
 - Model child entity changes through aggregate transitions when invariants are involved.
 - Do not model huge child collections as always-loaded aggregate fields; recommend repositories, pagination, streaming, and batches.
+- Keep Postgres as the default persistence recommendation, but do not make examples Postgres-only when the user specifies SQL Server, DynamoDB, or another store.
+- Keep database clients, SDKs, SQL queries, table keys, and provider-specific persistence details in infrastructure adapters/mappers.
 - Do not introduce class-based DDD examples unless the example explicitly explains why a class is unavoidable.
 - Do not add Yarn examples. Only Bun and pnpm are supported.
 - Do not add simplified DDD structures that omit domain/application/infrastructure boundaries.
@@ -52,7 +55,8 @@ The default architecture is:
 - Ports in application layer
 - Adapters in infrastructure layer
 - Contracts for integration between apps
-- Migrations owned by the backend that owns the data
+- Persistence changes owned by the backend that owns the data
+- Database-specific adapters in infrastructure
 
 ## Before Editing
 
@@ -66,4 +70,6 @@ When changing examples, verify they still satisfy:
 - No setter-style domain function that only wraps `{ ...entity, field }`
 - No expression-heavy functional example that is less readable than simple control flow
 - No aggregate that always loads thousands of child records when metadata or streaming would work
+- No database-specific code leaking into domain or application use cases
+- Postgres examples marked as default, not mandatory
 - Bun and pnpm examples both present where package manager behavior matters

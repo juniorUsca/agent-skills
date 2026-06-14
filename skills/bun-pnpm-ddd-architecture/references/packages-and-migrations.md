@@ -1,4 +1,4 @@
-# Packages and Migrations
+# Packages, Persistence, and Migrations
 
 ## What belongs in `packages/`
 
@@ -10,7 +10,8 @@ Recommended packages:
 packages/
 ├── shared-kernel/
 ├── contracts/
-├── database/
+├── database/      # optional; generic SQL helpers
+├── persistence/   # optional; generic persistence helpers
 ├── logger/
 ├── env/
 ├── errors/
@@ -68,23 +69,29 @@ packages/contracts/src/
 
 Contracts must be stable and explicit.
 
-## `packages/database`
+## `packages/database` or `packages/persistence`
 
-Use for:
+Use only for generic helpers:
 
-- PostgreSQL client factory.
+- Postgres client factory.
+- SQL Server connection factory.
 - Transaction helpers.
 - Generic migration runner.
 - Health checks.
+- Generic retry helpers.
 
-Do not put app-specific SQL migrations here unless there is a single backend or a deliberate shared database ownership model.
+Do not put app-specific SQL migrations, DynamoDB table definitions, indexes, or business queries here unless there is a single backend or a deliberate shared database ownership model.
 
-Recommended:
+Recommended SQL-oriented package:
 
 ```txt
 packages/database/src/
 ├── postgres/
 │   ├── create-postgres-client.ts
+│   ├── transaction.ts
+│   └── health-check.ts
+├── sqlserver/
+│   ├── create-sqlserver-config.ts
 │   ├── transaction.ts
 │   └── health-check.ts
 ├── migrations/
@@ -93,15 +100,25 @@ packages/database/src/
 └── index.ts
 ```
 
-## Where migrations go
+Recommended NoSQL-oriented package:
+
+```txt
+packages/persistence/src/
+├── dynamodb/
+│   ├── create-dynamodb-client.ts
+│   └── retry-policy.ts
+└── index.ts
+```
+
+## Where migrations or schema definitions go
 
 Default rule:
 
 ```txt
-The backend that owns the data owns the migrations.
+The backend that owns the data owns migrations, schema changes, indexes, table definitions, and persistence IaC.
 ```
 
-Recommended:
+Recommended for SQL databases:
 
 ```txt
 apps/backend-commerce/migrations/
@@ -128,6 +145,19 @@ apps/backend-payments/migrations/
 └── 006_create_webhook_events.sql
 ```
 
+Recommended for DynamoDB or other NoSQL stores:
+
+```txt
+apps/backend-commerce/infra/dynamodb/
+├── orders.table.ts
+├── order-items.table.ts
+└── indexes.ts
+
+apps/backend-payments/infra/dynamodb/
+├── payments.table.ts
+└── payment-attempts.table.ts
+```
+
 ## If each backend has its own database
 
 Use separate URLs:
@@ -135,13 +165,15 @@ Use separate URLs:
 ```txt
 COMMERCE_DATABASE_URL=postgres://...
 PAYMENTS_DATABASE_URL=postgres://...
+COMMERCE_SQLSERVER_URL="Server=...;Database=commerce;User Id=...;Password=...;Encrypt=true"
+PAYMENTS_SQLSERVER_URL="Server=...;Database=payments;User Id=...;Password=...;Encrypt=true"
 ```
 
-Each backend runs only its own migrations.
+Each backend runs only its own migrations or deploys only its own table definitions.
 
-## If both backends share one PostgreSQL server
+## If both backends share one database server
 
-Prefer separate PostgreSQL schemas:
+Prefer separate schemas/namespaces:
 
 ```txt
 commerce.customers
@@ -159,6 +191,8 @@ backend-payments only writes payments.*
 
 Do not let one backend modify another backend's tables.
 
+For DynamoDB, use ownership by table or partition namespace and do not let one backend write another backend's owned items.
+
 ## When migrations may be central
 
 Use central migrations only if:
@@ -167,4 +201,8 @@ Use central migrations only if:
 - There is one app owning the database.
 - There is a dedicated database ownership package and no backend independence is desired.
 
-For multiple backends, central migrations usually hide coupling.
+For multiple backends, central migrations or central table definitions usually hide coupling.
+
+## Database-specific guidance
+
+Default to Postgres when unspecified. Use `persistence-options.md` when the user specifies SQL Server, DynamoDB, MongoDB, Redis, SQLite, or another store.

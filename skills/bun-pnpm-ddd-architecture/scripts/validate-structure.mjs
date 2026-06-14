@@ -27,6 +27,26 @@ const mutableDomainOperations = [
   ".reverse(",
 ];
 
+const domainInfrastructurePatterns = [
+  "from \"bun\"",
+  "from 'bun'",
+  "from \"mssql\"",
+  "from 'mssql'",
+  "from \"@aws-sdk/",
+  "from '@aws-sdk/",
+  "from \"mongodb\"",
+  "from 'mongodb'",
+  "from \"redis\"",
+  "from 'redis'",
+  "from \"ioredis\"",
+  "from 'ioredis'",
+  "fetch(",
+  "process.env",
+  "Bun.env",
+  "DynamoDBClient",
+  "MongoClient",
+];
+
 const main = async () => {
   const { target } = parseArgs(process.argv.slice(2));
   const issues = [];
@@ -77,8 +97,8 @@ const main = async () => {
     const rel = relative(target, file);
     const text = await readFile(file, "utf8");
 
-    if (rel.includes("/domain/") && containsAny(text, ["from \"bun\"", "from 'bun'", "fetch(", "process.env", "Bun.env"])) {
-      issues.push(issue("error", "DOMAIN_INFRA_IMPORT", "Domain code appears to import or use infrastructure/runtime APIs", rel));
+    if (rel.includes("/domain/") && containsAny(text, domainInfrastructurePatterns)) {
+      issues.push(issue("error", "DOMAIN_INFRA_IMPORT", "Domain code appears to import or use infrastructure/runtime/database APIs", rel));
     }
 
     if (rel.includes("/domain/") && containsAny(text, mutableDomainOperations)) {
@@ -126,8 +146,14 @@ const main = async () => {
     .map((file) => file.split("/").slice(0, 2).join("/"));
 
   for (const backendRoot of backendRoots) {
-    if (!(await pathExists(join(target, backendRoot, "migrations")))) {
-      issues.push(issue("warning", "BACKEND_WITHOUT_MIGRATIONS", "Backend is missing migrations/ folder", backendRoot));
+    const hasMigrations = await pathExists(join(target, backendRoot, "migrations"));
+    const hasPersistenceInfra = relativeFiles.some((file) =>
+      file.startsWith(`${backendRoot}/infra/`) ||
+      file.includes(`${backendRoot}/src/modules/`) && file.includes("/infrastructure/persistence/"),
+    );
+
+    if (!hasMigrations && !hasPersistenceInfra) {
+      issues.push(issue("warning", "BACKEND_WITHOUT_PERSISTENCE_OWNER", "Backend is missing migrations/ or infrastructure persistence definitions", backendRoot));
     }
   }
 

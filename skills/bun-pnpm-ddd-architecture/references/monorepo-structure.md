@@ -13,6 +13,7 @@ my-platform/
 │   ├── shared-kernel/
 │   ├── contracts/
 │   ├── database/
+│   ├── persistence/   # optional for non-SQL generic helpers
 │   ├── logger/
 │   ├── env/
 │   ├── errors/
@@ -91,6 +92,7 @@ packages:
   "dependencies": {
     "@platform/contracts": "workspace:*",
     "@platform/database": "workspace:*",
+    "@platform/persistence": "workspace:*",
     "@platform/env": "workspace:*",
     "@platform/event-bus": "workspace:*",
     "@platform/logger": "workspace:*",
@@ -100,6 +102,8 @@ packages:
 ```
 
 When using pnpm, keep the same `workspace:*` dependency references.
+
+Use `@platform/database` for generic SQL helpers. Use `@platform/persistence` only when generic non-SQL helpers are useful. Do not add these packages if the project does not need shared helpers; backend-local infrastructure adapters are enough for many projects.
 
 ## TypeScript path policy
 

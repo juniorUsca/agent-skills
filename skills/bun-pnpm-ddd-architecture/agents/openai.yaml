@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bun/pnpm DDD Architecture"
+  short_description: "Functional DDD monorepos with persistence"
+  default_prompt: "Use $bun-pnpm-ddd-architecture to design or review a Bun/pnpm TypeScript monorepo with functional DDD and configurable persistence."

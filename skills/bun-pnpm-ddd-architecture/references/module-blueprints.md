@@ -2,6 +2,8 @@
 
 This skill does not use simplified module structures. Business modules must keep full boundaries even at project start.
 
+Persistence examples use Postgres by default. Replace `postgres/` with `sqlserver/`, `dynamodb/`, or another adapter folder when the user specifies a different database.
+
 ## Commerce backend
 
 ```txt
@@ -18,7 +20,7 @@ apps/backend-commerce/
 │   │   ├── infrastructure/
 │   │   └── config/
 │   └── main.ts
-├── migrations/
+├── migrations/ # SQL databases only
 ├── scripts/
 └── package.json
 ```
@@ -39,7 +41,7 @@ apps/backend-payments/
 │   │   ├── infrastructure/
 │   │   └── config/
 │   └── main.ts
-├── migrations/
+├── migrations/ # SQL databases only
 ├── scripts/
 └── package.json
 ```
@@ -102,7 +104,7 @@ orders/
 │
 ├── infrastructure/
 │   ├── persistence/
-│   │   └── postgres/
+│   │   └── postgres/ # default; use sqlserver/ or dynamodb/ when requested
 │   │       ├── postgres-order.repository.ts
 │   │       └── order-row.mapper.ts
 │   ├── http/
@@ -171,7 +173,7 @@ payments/
 │
 ├── infrastructure/
 │   ├── persistence/
-│   │   └── postgres/
+│   │   └── postgres/ # default; use sqlserver/ or dynamodb/ when requested
 │   │       ├── postgres-payment.repository.ts
 │   │       └── payment-row.mapper.ts
 │   ├── providers/
@@ -229,7 +231,7 @@ inventory/
 │   ├── use-cases/release-stock/
 │   └── ports/event-bus.port.ts
 ├── infrastructure/
-│   ├── persistence/postgres/
+│   ├── persistence/postgres/ # default; replace per database
 │   ├── http/
 │   └── events/
 └── index.ts

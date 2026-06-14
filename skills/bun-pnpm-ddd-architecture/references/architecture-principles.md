@@ -2,7 +2,9 @@
 
 ## Goal
 
-Create scalable TypeScript monorepos using DDD, architecture hexagonal, PostgreSQL, Bun or pnpm, and functional programming.
+Create scalable TypeScript monorepos using DDD, architecture hexagonal, Bun or pnpm, functional programming, and database adapters.
+
+Postgres is the default recommendation when the user does not specify persistence. SQL Server, DynamoDB, and other stores are valid infrastructure choices.
 
 The goal is not to create a minimal demo. The goal is to prevent future coupling when the project becomes large.
 
@@ -64,6 +66,7 @@ Forbidden:
 
 - HTTP controllers.
 - SQL clients.
+- Database SDKs.
 - `Bun.env` or `process.env`.
 - SDKs.
 - Queue clients.
@@ -97,7 +100,7 @@ Implements the outside world.
 Allowed:
 
 - Controllers and routes.
-- Bun SQL/PostgreSQL adapters.
+- Persistence adapters for Postgres, SQL Server, DynamoDB, or another store.
 - HTTP clients.
 - Event publishers/subscribers.
 - Queue consumers.
@@ -114,6 +117,8 @@ infrastructure -> application -> domain
 ```
 
 The domain must not depend on application or infrastructure.
+
+The database must not shape the domain model. SQL schemas, DynamoDB keys, indexes, JSON columns, and provider-specific query expressions belong in infrastructure mappers/adapters.
 
 ## Aggregate boundaries
 

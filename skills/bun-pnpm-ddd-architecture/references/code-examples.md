@@ -374,7 +374,11 @@ export const makeHttpPaymentGatewayClient = (deps: {
 };
 ```
 
-## Bun SQL client factory
+## Persistence examples
+
+Postgres is the default example when no database is specified. For SQL Server, DynamoDB, or another store, keep the same repository ports and replace only the infrastructure adapter. See `persistence-options.md` for SQL Server and DynamoDB examples.
+
+## Postgres Bun SQL client factory
 
 `packages/database/src/postgres/create-postgres-client.ts`:
 

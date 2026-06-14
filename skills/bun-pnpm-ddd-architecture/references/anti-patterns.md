@@ -78,6 +78,7 @@ orders/domain/aggregates/order.transitions.ts
 orders/application/use-cases/create-order/create-order.use-case.ts
 orders/application/ports/inventory.port.ts
 orders/infrastructure/persistence/postgres/postgres-order.repository.ts
+orders/infrastructure/persistence/sqlserver/sqlserver-order.repository.ts
 orders/infrastructure/clients/http-inventory.client.ts
 ```
 
@@ -99,7 +100,7 @@ orders/domain/
 Correct:
 
 - Domain defines repository port.
-- Infrastructure implements repository using Bun SQL.
+- Infrastructure implements repository using the selected database client.
 
 ## 5. Controllers with business logic
 

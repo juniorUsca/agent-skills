@@ -14,7 +14,7 @@ Use this checklist when reviewing or generating a project.
 ## Backends
 
 - [ ] Each backend owns its modules.
-- [ ] Each backend has its own migrations folder.
+- [ ] Each backend owns its migrations, schema definitions, table definitions, indexes, or persistence IaC.
 - [ ] No backend imports another backend's internal domain/application/infrastructure files.
 - [ ] Cross-backend communication uses contracts, ports, HTTP clients, or events.
 
@@ -42,10 +42,11 @@ Use this checklist when reviewing or generating a project.
 
 ## Database and migrations
 
-- [ ] `packages/database` contains generic DB utilities only.
-- [ ] App-specific migrations live in the owning backend.
-- [ ] If one Postgres server is shared, schemas are separated by backend/context.
+- [ ] `packages/database` or `packages/persistence` contains generic utilities only.
+- [ ] App-specific migrations, schema changes, table definitions, or IaC live in the owning backend.
+- [ ] If one database server is shared, schemas/namespaces are separated by backend/context.
 - [ ] A backend does not write tables owned by another backend.
+- [ ] Database-specific details stay in infrastructure adapters and mappers.
 
 ## Spaghetti-code signals
 

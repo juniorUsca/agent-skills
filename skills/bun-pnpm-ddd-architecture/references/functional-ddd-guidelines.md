@@ -361,7 +361,7 @@ export type OrderRepository = Readonly<{
 
 ## Composition root
 
-Wire dependencies in infrastructure or app bootstrap.
+Wire dependencies in infrastructure or app bootstrap. Pick the repository adapter for the chosen database.
 
 ```ts
 const orderRepository = makePostgresOrderRepository({ sql });
@@ -373,4 +373,10 @@ export const payOrder = makePayOrderUseCase({
   paymentGateway,
   eventBus,
 });
+```
+
+With SQL Server, only the infrastructure adapter changes:
+
+```ts
+const orderRepository = makeSqlServerOrderRepository({ pool });
 ```
