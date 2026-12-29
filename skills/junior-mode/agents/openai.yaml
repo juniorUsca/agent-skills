@@ -1,0 +1,4 @@
+interface:
+  display_name: "Junior Mode"
+  short_description: "Delimita, implementa y verifica cambios con Junior"
+  default_prompt: "Usa $junior-mode para aclarar el objetivo de mi tarea y cómo comprobar el resultado antes de implementar."

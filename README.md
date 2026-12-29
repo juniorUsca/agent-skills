@@ -2,9 +2,34 @@
 
 [![skills.sh](https://skills.sh/b/juniorUsca/agent-skills)](https://skills.sh/juniorUsca/agent-skills)
 
-Repositorio de skills para agentes de IA. La skill principal ayuda a crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm usando DDD funcional, arquitectura hexagonal, Postgres por defecto, persistencia configurable y límites backend estrictos.
+## Skills disponibles
 
-## Skill incluida
+| Skill | Cuándo usarla |
+| --- | --- |
+| [junior-mode](skills/junior-mode/SKILL.md) | Para discutir una idea, delimitar una funcionalidad o verificar un cambio con el modo de trabajo de Junior. |
+| [bun-pnpm-ddd-architecture](skills/bun-pnpm-ddd-architecture/SKILL.md) | Para crear, revisar y refactorizar monorepos TypeScript con Bun o pnpm, DDD funcional y arquitectura hexagonal. |
+
+## Junior Mode
+
+Instala solo esta skill para Codex y Claude Code con Bun o pnpm. Elige uno de los dos comandos.
+
+```bash
+bunx skills add juniorUsca/agent-skills --skill junior-mode -g -a codex claude-code --symlink
+```
+
+```bash
+pnpm dlx skills add juniorUsca/agent-skills --skill junior-mode -g -a codex claude-code --symlink
+```
+
+Para explorar una idea en Codex, prueba este mensaje.
+
+```txt
+$junior-mode Quiero evitar pedidos duplicados. Ayúdame a decidir qué cuenta como reintento y cómo probarlo. Solo discutamos el diseño.
+```
+
+En Claude Code usa `/junior-mode` con el mismo mensaje. Las habilidades de Matt Pocock y pstack son opcionales y se instalan por separado. La [coordinación en Orca](skills/junior-mode/references/orca.md) requiere una asignación explícita.
+
+## Bun/pnpm DDD Architecture
 
 ```txt
 skills/
