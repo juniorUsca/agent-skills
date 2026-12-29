@@ -27,7 +27,9 @@ Para explorar una idea en Codex, prueba este mensaje.
 $junior-mode Quiero evitar pedidos duplicados. Ayúdame a decidir qué cuenta como reintento y cómo probarlo. Solo discutamos el diseño.
 ```
 
-En Claude Code usa `/junior-mode` con el mismo mensaje. Las habilidades de Matt Pocock y pstack son opcionales y se instalan por separado. La [coordinación en Orca](skills/junior-mode/references/orca.md) requiere una asignación explícita.
+En Claude Code usa `/junior-mode` con el mismo mensaje. La [coordinación en Orca](skills/junior-mode/references/orca.md) requiere una asignación explícita.
+
+Junior Mode elige la ayuda según la tarea. Su [guía de uso](skills/junior-mode/SKILL.md) contempla 7 habilidades de Matt Pocock y 28 habilidades funcionales de pstack, con [24 principios de ingeniería](skills/junior-mode/references/principles.md) para decisiones concretas. Estas colecciones son opcionales y se instalan por separado. En esta selección, `tdd` pertenece a Matt y las habilidades de pstack para pruebas de regresión y explicaciones se llaman `poteto-tdd` y `poteto-teach`.
 
 ## Bun/pnpm DDD Architecture
 
