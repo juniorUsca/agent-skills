@@ -1,4 +1,6 @@
 interface:
   display_name: "Junior Mode"
-  short_description: "Delimita, implementa y verifica cambios con Junior"
-  default_prompt: "Usa $junior-mode para aclarar el objetivo de mi tarea y cómo comprobar el resultado antes de implementar."
+  short_description: "Elige técnicas de desarrollo para ideas y tickets"
+  default_prompt: "Usa $junior-mode para trabajar en mi idea o ticket según el alcance que te indique."
+policy:
+  allow_implicit_invocation: false
