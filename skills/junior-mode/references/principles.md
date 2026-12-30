@@ -1,6 +1,8 @@
 # Cómo elegir entre los 24 principios de pstack
 
-Busca la situación que tienes delante. Si el principio cambia una decisión, abre su `SKILL.md` por el nombre de la primera columna en la instalación de pstack. Aplica la parte compatible con el encargo. Explica qué cambió y con qué evidencia. No recites la lista ni atribuyas una comprobación a una habilidad que no pudiste consultar.
+Las decisiones frecuentes están en el [criterio técnico del modo](../SKILL.md). Usa esta tabla cuando el caso requiera más detalle. Localiza la señal concreta y consulta la fila que pueda cambiar el diseño o la prueba. Si la decisión está resuelta, continúa.
+
+Las habilidades de la primera columna son de invocación explícita. Si hace falta el procedimiento completo, recomienda el que corresponda. Separa los criterios que aplicaste de las habilidades que realmente ejecutaste.
 
 ## Alcance y diseño
 

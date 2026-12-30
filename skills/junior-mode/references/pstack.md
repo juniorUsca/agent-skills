@@ -29,16 +29,19 @@ Si una habilidad declara `disable-model-invocation: true`, recomiéndala cuando 
 | `arena` | Varios agentes resuelven el mismo problema para comparar propuestas. Puede crear worktrees. |
 | `swarm` | Varios agentes se reparten tareas independientes. Si `implement-spec` ya coordina los tickets, evita delegarlos otra vez. |
 
-### Guías de poteto-mode
+### Guías especializadas de poteto-mode
 
-Las rutas parten de la carpeta de `poteto-mode`. Consulta solo la guía pertinente como referencia técnica. Sus pasos de delegación, Git y publicación dependen de los permisos del encargo.
+Consulta la sección Guías de trabajo del [modo](../SKILL.md) para las tareas habituales. Estas guías adicionales están en `poteto-mode/playbooks/`. Úsalas solo si el encargo pide ese resultado.
 
-- `playbooks/feature.md` para implementar una funcionalidad. Antes de cambiar varios módulos, identifica el contrato y quién controla el estado compartido. Comprueba el recorrido real.
-- `playbooks/bug-fix.md` para corregir un fallo reproducible. Si la causa sigue abierta, `diagnosing-bugs` de Matt ayuda a distinguir hipótesis. Reutiliza la reproducción que ya tengas.
-- `playbooks/perf-issue.md` para corregir una degradación medida. Localiza el coste en la traza y vuelve a medir con la misma carga.
+| Guía | Cuándo aporta algo distinto |
+| --- | --- |
+| `hillclimb.md` | Hay una meta medible que exige varios experimentos. Fija una carga comparable, cambia una variable por intento y conserva las mejoras que superen el ruido sin romper el comportamiento. |
+| `visual-parity.md` | Una migración debe mantener el aspecto exacto. Compara capturas de los mismos estados con una referencia previamente acordada. |
+| `eval.md` | Se quiere comparar variantes de una habilidad. Usa tareas equivalentes, criterios previos y al menos un caso sencillo donde el comportamiento debería mantenerse. |
+| `session-pickup.md` | El usuario pide retomar un traspaso concreto. Consulta la fuente indicada, contrasta el avance con el estado actual y evita repetir lo ya verificado. |
+| `babysit.md` | El usuario solicita el estado de un PR. Para una consulta puntual, limita la revisión a conflictos, comentarios y comprobaciones. |
 
-- `playbooks/prototype.md` permite decidir entre variantes por observación. Prueba en una carpeta temporal separada y presenta la evidencia.
-- `playbooks/refactoring.md` sirve cuando ya se eligió el cambio estructural. Comprueba que conserva el comportamiento. Para cambios transversales, considera `figure-it-out`.
+Las guías aportan criterios técnicos. Los roles, las acciones de Git, las publicaciones y los cambios en servicios externos dependen de las autorizaciones de la sesión.
 
 ## Probar y revisar
 
