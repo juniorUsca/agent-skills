@@ -17,7 +17,9 @@ Resuelve lo sencillo directamente. Elige una habilidad por objetivo. Añade otra
 
 Si el usuario invoca `implement` o `implement-spec`, sigue el procedimiento de [Matt](references/matt-pocock.md) sin repetir pruebas, delegación ni revisión.
 
-Cuando falte orientación técnica, abre la guía pertinente en `poteto-mode/playbooks/<nombre>.md`.
+Cuando necesites una guía, localiza la carpeta instalada de `poteto-mode` y consulta solo los criterios técnicos de `playbooks/<nombre>.md`. Esta consulta no autoriza delegación, cambios en Git ni publicaciones. Si falta la guía, continúa con el criterio técnico del modo.
+
+En las guías y enlaces de Poteto, incluido `poteto-help`, usa `poteto-tdd` para `tdd` y `poteto-teach` para `teach`. Reserva el `tdd` local para Matt, incluidos `implement` e `implement-spec`.
 
 - Planifica varios PR con `multi-phase-plan` y reutiliza los tickets existentes.
 - Usa `trace-forensics` con capturas existentes y `runtime-forensics` para observar un proceso en ejecución.
