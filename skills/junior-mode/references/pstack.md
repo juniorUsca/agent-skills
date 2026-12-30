@@ -1,7 +1,5 @@
 # Poteto y pstack
 
-En las guías de pstack, `tdd` corresponde a `poteto-tdd` y `teach` a `poteto-teach` en la instalación de Junior. El nombre local `tdd` pertenece a Matt Pocock. Comprueba el origen antes de seguir un enlace de `poteto-help`.
-
 Si una habilidad declara `disable-model-invocation: true`, recomiéndala cuando encaje. Una consulta sobre la técnica no inicia el procedimiento. Los permisos, el idioma y las herramientas disponibles los determina la sesión. Si falta un agente o una herramienta de Cursor, indica qué parte no pudiste ejecutar.
 
 ## Entender y aclarar
@@ -31,7 +29,7 @@ Si una habilidad declara `disable-model-invocation: true`, recomiéndala cuando 
 
 ### Guías especializadas de poteto-mode
 
-Consulta la sección Guías de trabajo del [modo](../SKILL.md) para las tareas habituales. Estas guías adicionales están en `poteto-mode/playbooks/`. Úsalas solo si el encargo pide ese resultado.
+Aplica las reglas de consulta y los alias de [Junior Mode](../SKILL.md). Busca estas guías en `playbooks/` dentro de la carpeta instalada de `poteto-mode`. Úsalas solo si el encargo pide ese resultado.
 
 | Guía | Cuándo aporta algo distinto |
 | --- | --- |
