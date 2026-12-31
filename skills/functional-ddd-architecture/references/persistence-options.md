@@ -41,6 +41,8 @@ Si los datos pertenecen a otro módulo, usa su [contrato público](backend-bound
 
 Define el puerto a partir de las operaciones del consumidor. Si el módulo de Envíos gestiona el agregado `Shipment` y una consulta solo necesita mostrar su estado, define `application/ports/readers/shipment-status.reader.ts` con la proyección necesaria. Evita cargar todo el historial.
 
+`src/modules/shipments/application/ports/readers/shipment-status.reader.ts`
+
 ```ts
 export type ShipmentStatus = "PREPARING" | "IN_TRANSIT" | "DELIVERED";
 
@@ -123,7 +125,11 @@ Un registro ausente puede representar una búsqueda sin resultado. Si el registr
 
 El cliente y sus parámetros quedan en `infrastructure/outbound/persistence/shipment/shipment-status.reader.adapter.ts`. El siguiente ejemplo representa la parte del cliente que necesita la consulta. Usa los tipos `ShipmentStatusReader` y `ShipmentStatus` del primer fragmento.
 
+`src/modules/shipments/infrastructure/outbound/persistence/shipment/shipment-status.reader.adapter.ts`
+
 ```ts
+import type { ShipmentStatus, ShipmentStatusReader } from "../../../../application/ports/readers/shipment-status.reader";
+
 type SqlRequest = {
   input: (name: string, value: string) => SqlRequest;
   query: (sql: string) => Promise<{ recordset: { status: unknown }[] }>;

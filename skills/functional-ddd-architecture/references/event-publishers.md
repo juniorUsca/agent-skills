@@ -100,6 +100,42 @@ test("propagates a transport failure to the caller", async () => {
 });
 ```
 
+## Migrar el productor
+
+Cuando el [consumidor compatible](event-consumers.md#evolución-de-contratos) esté desplegado, cambia la representación en el adaptador de salida. El puerto sigue recibiendo el mismo hecho de aplicación. Configura el transporte para aceptar `PaymentApprovedV2 | PaymentRejected` y usa `toPaymentApprovedV2` en la rama de aprobación. Publica una sola representación por destino salvo que exista un periodo de transición acordado.
+
+`infrastructure/outbound/publishers/payment-events/payment-approved-v2.mapper.ts`
+
+```ts
+import type { PaymentApproved, PaymentApprovedV2 } from "@/contracts";
+
+export function toPaymentApprovedV2(event: PaymentApproved): PaymentApprovedV2 {
+  const { type, eventId, orderId, paymentId, occurredAt } = event;
+  return { type, version: 2, eventId, orderId, paymentId, approvedAt: occurredAt };
+}
+```
+
+Si la bandeja conserva el cuerpo de transporte ya serializado, respeta su versión al reintentar. Si conserva el hecho canónico, registra el contrato y el destino elegidos al prepararlo para envío. Prueba las dos direcciones de la migración con el consumidor real.
+
+`infrastructure/outbound/publishers/payment-events/payment-approved-v2.test.ts`
+
+```ts
+import { deepEqual } from "node:assert/strict";
+import { test } from "node:test";
+import { toPaymentApprovedV2 } from "./payment-approved-v2.mapper";
+
+test("v2 preserves identity and approval time without the old field or internal data", () => {
+  const original = {
+    type: "PAYMENT_APPROVED", eventId: "e1", paymentId: "p1", orderId: "o1",
+    occurredAt: "2026-01-10T12:00:00.000Z", trace: "internal",
+  } as const;
+  deepEqual(toPaymentApprovedV2(original), {
+    type: "PAYMENT_APPROVED", version: 2, eventId: "e1", paymentId: "p1", orderId: "o1",
+    approvedAt: original.occurredAt,
+  });
+});
+```
+
 ## Bandeja de salida transaccional
 
 Cuando perder un evento tras guardar el cambio rompería el contrato, usa una bandeja de salida transaccional (Transactional Outbox) o una garantía equivalente del proyecto. Un hecho que solo se usa dentro del agregado no exige mensajería.

@@ -51,6 +51,8 @@ Comparte las invariantes de estado entre creación y reconstrucción. Las condic
 
 La raíz recibe la intención de cambiar una línea. Primero comprueba el estado del pedido y la existencia de la línea. Solo entonces crea la nueva versión. El siguiente fragmento amplía las transiciones de `domain/aggregates/order/` y usa los tipos del [ejemplo de pedidos](code-examples.md).
 
+`domain/aggregates/order/remove-order-item.transition.ts`
+
 ```ts
 import { err, ok, type Result } from "@/shared/core";
 import type { DraftOrder, Order } from "./order.aggregate";
@@ -74,6 +76,8 @@ Aquí un borrador puede quedar vacío. La operación de confirmar vuelve a compr
 
 Si un archivo contiene millones de filas, permite consultar su estado sin recorrer su contenido. Mantén en el agregado los datos necesarios para decidir si puede iniciar o terminar el procesamiento.
 
+`src/modules/imports/domain/aggregates/import-file/import-file.aggregate.ts`
+
 ```ts
 type ImportFile = Readonly<{
   id: string;
@@ -85,6 +89,8 @@ type ImportFile = Readonly<{
 ```
 
 Separa la lectura por lotes en `application/ports/readers/file-rows.reader.ts` y la escritura de resultados en `application/ports/repositories/file-validation.repository.ts`. Inyecta ambos puertos y la regla de validación en la fábrica. Invoca el comando con `validateFile({ fileId })`. Un consumidor que solo necesita recorrer las filas puede recibir únicamente el lector.
+
+`src/modules/imports/application/commands/validate-file/validate-file.command.ts`
 
 ```ts
 type FileRow = Readonly<{ id: string; content: string }>;
@@ -117,6 +123,40 @@ export function createValidateFileCommand({ rows, validations, validate }: Valid
 ```
 
 El adaptador resuelve el filtrado, la paginación y la escritura por lotes. El dominio valida cada fila. Si un lote puede repetirse, usa una identidad estable por archivo y fila. Confirma el avance y los resultados de forma que reanudar el trabajo no duplique los contadores ni vuelva a publicar la finalización. Evita decidir sobre toda la colección a partir de una sola página.
+
+La prueba verifica que el comando conserva la identidad del archivo y escribe cada lote por separado.
+
+`src/modules/imports/application/commands/validate-file/validate-file.test.ts`
+
+```ts
+import { deepEqual, equal } from "node:assert/strict";
+import { test } from "node:test";
+import { createValidateFileCommand } from "./validate-file.command";
+
+test("the validation command writes a result per batch", async () => {
+  const results: unknown[] = [];
+  const validateFile = createValidateFileCommand({
+    rows: {
+      readBatches: async function* (id) {
+        equal(id, "f1");
+        yield [{ id: "1", content: "valid" }];
+        yield [{ id: "2", content: "" }];
+      },
+    },
+    validations: {
+      saveBatch: async (id, batch) => {
+        results.push([id, batch]);
+      },
+    },
+    validate: (row) => ({ id: row.id, valid: Boolean(row.content) }),
+  });
+  await validateFile(Object.freeze({ fileId: "f1" }));
+  deepEqual(results, [
+    ["f1", [{ id: "1", valid: true }]],
+    ["f1", [{ id: "2", valid: false }]],
+  ]);
+});
+```
 
 ## Pruebas de las reglas
 

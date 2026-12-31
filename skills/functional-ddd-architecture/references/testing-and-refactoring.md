@@ -25,6 +25,15 @@ Para comprobar que una lectura carece de efectos, repítela contra el mismo esta
 
 Compila una llamada desde el consumidor. Sustituye el lector con `createGetOrderStatusQuery({ orderStatusReader })` y consulta con `getOrderStatus({ orderId })`. Verifica que el compilador rechace un lector posicional, una dependencia ausente y un retorno incompatible con el contrato. Si se generan declaraciones de tipos, comprueba que la entrada pública del módulo solo dependa de tipos públicos. Prueba también la respuesta en ejecución para detectar campos internos sobrantes.
 
+## Pruebas de límites y recuperación
+
+- Usa una solicitud con un campo privado adicional. Captura el cuerpo serializado, reutiliza la solicitud antes de que termine la promesa y simula una respuesta perdida. Comprueba el identificador enviado y el que se devuelve para conciliar.
+- Cambia el lector por uno que devuelva columnas internas. Compara el objeto público completo en cada variante. Prueba dos solicitudes concurrentes en organizaciones distintas con el mismo identificador local.
+- Fuerza un fallo en la segunda escritura y verifica la reversión. Interrumpe el proceso después del envío y antes de registrar la aceptación. Reanuda desde el estado guardado y observa el efecto final.
+- Pasa datos representativos de cada versión del productor por el consumidor. Comprueba que repetir el mismo hecho produzca un único efecto. Cambiar los datos de esa identidad debe activar el tratamiento de conflicto.
+
+Ejecuta estos casos en el entorno del proyecto. Las pruebas de los ejemplos usan dobles y procesos locales. Documenta qué garantías requieren el almacenamiento, el transporte o el proveedor reales.
+
 ## Errores esperados y excepciones
 
 Para el mismo caso de uso, comprueba el valor de éxito, cada error esperado de `Result` y la propagación de un fallo inesperado. Por ejemplo, distingue una búsqueda sin resultados de una lectura interrumpida. Comprueba que el adaptador traduzca solo los fallos reconocidos y que el resto conserve su causa. Si el efecto remoto pudo ocurrir, comprueba la identidad del intento y que la aplicación no inicie automáticamente otro.

@@ -1,6 +1,6 @@
 ---
 name: functional-ddd-architecture
-description: Aplica el estándar de diseño guiado por el dominio (DDD) funcional en TypeScript. Úsala para descubrir reglas y contextos delimitados, modelar objetos de valor, entidades y agregados, implementar comandos, consultas y eventos, o revisar y refactorizar backends independientes y monorepos.
+description: Aplica el estándar de diseño guiado por el dominio (DDD) funcional en TypeScript. Úsala para descubrir reglas y contextos delimitados, modelar objetos de valor, entidades y agregados, implementar comandos, consultas, transacciones y eventos idempotentes, o revisar y refactorizar backends independientes y monorepos.
 ---
 
 # DDD funcional con TypeScript
@@ -40,6 +40,14 @@ Propaga como excepciones los fallos inesperados. Si un fallo técnico exige una 
 3. **Define la consistencia.** Reúne en el agregado solo lo que deba cambiar de forma atómica. Organiza cada raíz en `domain/aggregates/<aggregate>/` junto con sus entidades hijas, errores, eventos de dominio y pruebas. La raíz controla los cambios de sus hijas. Distingue creación, reconstrucción y transición. Cuando haya reglas de creación y transiciones, separa `*.aggregate.ts`, `*.factory.ts` y `*.transitions.ts`. Consulta [diseño de agregados](references/aggregate-design.md) para conflictos y colecciones grandes.
 4. **Distingue comandos y consultas.** Un comando expresa una intención de cambio. Carga el estado necesario, invoca la decisión pura del dominio y coordina la escritura y los efectos. Una consulta devuelve una proyección sin modificar el negocio ni emitir eventos. La infraestructura adapta los formatos externos. Limita las clases a integraciones que las exijan. Consulta [comandos, consultas y puertos](references/architecture-principles.md).
 5. **Comprueba el comportamiento.** Verifica las transiciones, los rechazos, el estado original y los efectos que deben ocurrir o evitarse. Cuando haya concurrencia o entrega repetida, prueba el resultado tras el segundo intento. Sigue el [ejemplo de confirmación y consulta de pedidos](references/code-examples.md) o la [guía de pruebas y refactorización](references/testing-and-refactoring.md).
+
+## Garantías según el riesgo
+
+- **Identidad y acceso.** Usa [identificadores tipados y contexto por ejecución](references/execution-context.md) cuando una confusión de actor, mensaje u organización pueda cambiar el resultado. Inyecta solo los datos verificados y limita lecturas y escrituras al ámbito autorizado.
+- **Datos públicos.** Construye los [contratos de salida](references/backend-boundaries-and-contracts.md#contratos-de-salida-explícitos) por variante con campos explícitos. Captura la identidad antes del primer `await`. Prueba entradas reutilizadas y datos internos sobrantes.
+- **Consistencia.** Decide si basta una escritura condicional, hace falta una [unidad de trabajo o un proceso duradero](references/transactions-and-processes.md). Si hay esperas remotas, conserva el estado y define plazos, reintentos, conciliación y compensaciones.
+- **Observabilidad.** Registra [resultado, duración y correlación](references/execution-context.md#observabilidad-de-una-operación) en el límite adecuado. Separa diagnóstico opcional de auditoría obligatoria.
+- **Compatibilidad.** Al [evolucionar contratos](references/event-consumers.md#evolución-de-contratos), prueba versiones coexistentes, duplicados y reversión antes de retirar el formato anterior.
 
 ## Según el encargo
 

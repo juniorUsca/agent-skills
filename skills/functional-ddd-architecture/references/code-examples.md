@@ -286,10 +286,20 @@ export function createGetOrderStatusQuery({ orderStatusReader }: GetOrderStatusD
   return async ({ orderId }) => {
     const status = await orderStatusReader.findStatus(orderId);
     if (!status) return err("ORDER_NOT_FOUND");
-    return ok(status);
+    const { id } = status;
+    switch (status.status) {
+      case "DRAFT": return ok({ id, status: "DRAFT" });
+      case "CONFIRMED": return ok({ id, status: "CONFIRMED", confirmedAt: status.confirmedAt });
+      default: {
+        const unexpected: never = status;
+        throw new Error("Unexpected order status", { cause: unexpected });
+      }
+    }
   };
 }
 ```
+
+La consulta reconstruye cada variante del [contrato de salida](backend-boundaries-and-contracts.md#contratos-de-salida-explícitos). Un lector compatible podría devolver también columnas internas. Solo los campos seleccionados cruzan la API pública, incluso al sustituir ese lector.
 
 ## 7. Compartir el almacenamiento en memoria
 
@@ -403,6 +413,8 @@ export type { OrdersModule } from "./orders.module";
 ```
 
 En `src/main.ts` importa la fábrica desde `@/modules/orders`. Este fragmento crea una instancia para demostrar el consumo. En una aplicación real cada operación se invoca cuando llega la solicitud correspondiente.
+
+`src/main.ts`
 
 ```ts
 import { createOrdersModule } from "@/modules/orders";
@@ -544,6 +556,22 @@ test("returns the visible status or reports a missing order", async () => {
   });
   deepEqual(await getOrderStatus({ orderId: "p1" }), { ok: true, value: { id: "p1", status: "DRAFT" } });
   deepEqual(await getOrderStatus({ orderId: "other" }), { ok: false, error: "ORDER_NOT_FOUND" });
+});
+
+test("returns only public fields even if the reader returns a wider record", async () => {
+  const draft = { id: "p1", status: "DRAFT", note: "internal" } as const;
+  const confirmed = {
+    id: "p2", status: "CONFIRMED", confirmedAt: "2026-01-10T12:00:00.000Z", version: 7,
+  } as const;
+  const getOrderStatus = createGetOrderStatusQuery({
+    orderStatusReader: { findStatus: async id => id === "p1" ? draft : confirmed },
+  });
+  deepEqual(await getOrderStatus({ orderId: "p1" }), {
+    ok: true, value: { id: "p1", status: "DRAFT" },
+  });
+  deepEqual(await getOrderStatus({ orderId: "p2" }), {
+    ok: true, value: { id: "p2", status: "CONFIRMED", confirmedAt: confirmed.confirmedAt },
+  });
 });
 
 test("distinguishes a failed read from a missing order", async () => {

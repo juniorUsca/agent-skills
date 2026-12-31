@@ -107,6 +107,8 @@ Ambos caminos pueden compartir proceso, conexión, almacenamiento e incluso un a
 - Define la unidad de trabajo alrededor del cambio que debe quedar confirmado en conjunto. La aplicación declara la garantía y el adaptador implementa la transacción o escritura condicional. Las llamadas remotas pueden fallar independientemente de la transacción local.
 - Al construir las operaciones, pasa únicamente las dependencias que necesitan. Una consulta que solo lee recibe su puerto de lectura. Evita un registro global de servicios.
 
+Consulta [transacciones y procesos de larga duración](transactions-and-processes.md) para decidir qué hacer si falla una segunda escritura, vence una reserva o llega una aprobación tardía.
+
 ### Dependencias y contratos de retorno
 
 Usa dos llamadas con responsabilidades distintas. Por ejemplo, `const getOrderStatus = createGetOrderStatusQuery({ orderStatusReader })` conecta el lector una vez. Cada solicitud ejecuta `getOrderStatus({ orderId })`. El lector pertenece al objeto de dependencias de la fábrica y el identificador a la entrada de la consulta.

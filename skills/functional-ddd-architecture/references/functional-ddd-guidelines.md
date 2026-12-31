@@ -62,11 +62,15 @@ export function createQuantity(value: number): Result<Quantity, "INVALID_QUANTIT
 
 En este negocio solo se compran unidades enteras positivas. La marca distingue una cantidad ya validada de un número cualquiera. Si una operación calcula otra cantidad, su resultado debe satisfacer de nuevo la regla. Usa marcas cuando eviten confusiones reales, por ejemplo entre un identificador de pedido y otro de cliente.
 
+Consulta el ejemplo de [identificadores de mensaje, agente y organización](execution-context.md#identificadores-con-significado) para aplicar marcas en un módulo y comprobar el ámbito de acceso.
+
 Trata mensajes, peticiones y registros externos como `unknown` hasta comprobar su forma en el adaptador. Si existe un esquema de ejecución, deriva de él los tipos de entrada. Una vez comprobado que la cantidad es numérica, la fábrica decide si el valor es admisible. Evita `as Order` y los predicados que prometen más de lo que verifican. Una marca se pierde al serializar.
 
 ## Entidades e inmutabilidad
 
 `Readonly` protege las propiedades directas durante la comprobación de tipos. Marca también los elementos y las colecciones anidadas que deban ser inmutables. Si conservas una lista que otra parte puede modificar, copia los datos al cruzar el límite.
+
+`src/modules/customers/domain/aggregates/customer/customer.aggregate.ts`
 
 ```ts
 type Email = Readonly<{
@@ -86,8 +90,10 @@ Para una actualización local sencilla, basta una copia con los campos que cambi
 
 Expresa en los tipos qué datos existen en cada estado. Si todo pago aprobado necesita un identificador de autorización, exige ese dato únicamente en la variante que lo usa.
 
+`src/modules/payments/domain/aggregates/payment/payment-status.ts`
+
 ```ts
-type PaymentStatus =
+export type PaymentStatus =
   | Readonly<{ status: "PENDING" }>
   | Readonly<{ status: "APPROVED"; authorization: string }>
   | Readonly<{ status: "REJECTED"; reason: string }>;
@@ -97,7 +103,11 @@ Una transición pura recibe la información que necesita. Si depende del tiempo,
 
 Usa un `switch` exhaustivo cuando cada variante exija una decisión distinta. En la rama residual, asigna la variante a `never` para que añadir un estado obligue a revisar la operación. Por ejemplo, esta función solo acepta estados ya validados.
 
+`src/modules/payments/domain/aggregates/payment/describe-payment.ts`
+
 ```ts
+import type { PaymentStatus } from "./payment-status";
+
 function describePayment(payment: PaymentStatus): string {
   switch (payment.status) {
     case "PENDING": return "Awaiting authorization";
@@ -141,15 +151,17 @@ En ejemplos y proyectos nuevos, combina estas tres opciones dentro de `compilerO
 
 Las dos últimas opciones se activan por separado. El compilador comprueba el código antes de ejecutarlo. Los datos externos siguen necesitando validación al entrar.
 
+`application/queries/list-orders/order-filters.ts`
+
 ```ts
 type OrderFilters = Readonly<{ limit?: number }>;
 
-function buildOrderFilters(limit: number | undefined): OrderFilters {
+export function buildOrderFilters(limit: number | undefined): OrderFilters {
   if (limit === undefined) return {};
   return { limit };
 }
 
-function firstOrderId(orderIds: readonly string[]): string | undefined {
+export function firstOrderId(orderIds: readonly string[]): string | undefined {
   return orderIds[0];
 }
 ```

@@ -103,8 +103,29 @@ $functional-ddd-architecture El proyecto ya usa SQL Server. Revisa si los casos 
 - Para organizar el código, consulta los [principios de arquitectura](skills/functional-ddd-architecture/references/architecture-principles.md) y la [estructura del backend y sus módulos](skills/functional-ddd-architecture/references/module-blueprints.md). Si trabajas en un monorepo, revisa la [distribución de responsabilidades](skills/functional-ddd-architecture/references/monorepo-structure.md).
 - Para modelar una regla, revisa [DDD funcional](skills/functional-ddd-architecture/references/functional-ddd-guidelines.md), el [diseño de agregados](skills/functional-ddd-architecture/references/aggregate-design.md) y el [ejemplo de confirmación y consulta de pedidos](skills/functional-ddd-architecture/references/code-examples.md).
 - Para integrar aplicaciones, consulta los [contratos y eventos](skills/functional-ddd-architecture/references/backend-boundaries-and-contracts.md), la [propiedad de los datos](skills/functional-ddd-architecture/references/packages-and-migrations.md) y los [adaptadores de persistencia](skills/functional-ddd-architecture/references/persistence-options.md).
+- Para distinguir identificadores, aislar usuarios y observar operaciones, consulta [identidad y contexto de ejecución](skills/functional-ddd-architecture/references/execution-context.md).
+- Para coordinar una escritura con su mensaje pendiente o recuperar una compensación, revisa [transacciones y procesos de larga duración](skills/functional-ddd-architecture/references/transactions-and-processes.md).
 - Para comprobar invariantes o extraer una regla de una aplicación existente, sigue la [guía de pruebas y refactorización](skills/functional-ddd-architecture/references/testing-and-refactoring.md).
 - Para revisar código existente, usa la [lista de revisión](skills/functional-ddd-architecture/references/review-checklist.md) y la [guía de antipatrones](skills/functional-ddd-architecture/references/anti-patterns.md).
+
+### Pruebas de los ejemplos
+
+Para mantener la habilidad, ejecuta desde la raíz de este repositorio con Node.js 22 o posterior y npm.
+
+```bash
+npm ci
+npm test
+```
+
+Las pruebas leen los fragmentos TypeScript de las guías, comprueban los tipos y ejecutan los ejemplos en carpetas temporales. Cubren un backend independiente y dos variantes de monorepo, una con utilidades locales y otra con un núcleo compartido. Las pruebas de integración pasan los mensajes serializados de ambos productores al consumidor. Los dobles de prueba simulan los servicios externos.
+
+Para verificar una copia instalada de confianza con las mismas pruebas, indica la ruta de la carpeta que contiene `SKILL.md`.
+
+```bash
+npm test -- /ruta/al/proyecto/.agents/skills/functional-ddd-architecture
+```
+
+Estas herramientas son exclusivas del mantenimiento de la habilidad. Cada proyecto conserva su entorno y su gestor de paquetes.
 
 ## Licencia
 

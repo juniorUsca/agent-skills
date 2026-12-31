@@ -66,6 +66,15 @@ Al implementar el comando, protege la identidad del evento dentro del ámbito de
 
 Si el efecto requiere otra llamada remota, aplica las [garantías de entrega e idempotencia](backend-boundaries-and-contracts.md#qué-hacer-cuando-algo-falla). Una marca local de recepción por sí sola no garantiza el resultado remoto.
 
+## Evolución de contratos
+
+En este ejemplo `PAYMENT_APPROVED` v1 llama `occurredAt` al instante de aprobación y no incluía versión. La v2 exige `version: 2` y usa `approvedAt` con idéntica semántica. Es una migración del formato de transporte. Si el nuevo dato significara otra cosa, como la fecha de liquidación, modela otro hecho.
+
+1. Conserva ejemplos reales anonimizados o datos sintéticos de cada versión. Identifica productores, consumidores, reintentos, mensajes apartados y periodos de conservación.
+2. Despliega antes el lector compatible. En esta migración solo la ausencia de versión o el número `1` identifican v1. Comprueba el campo propio de cada variante, rechaza fechas ambiguas y aparta una versión desconocida. Vigila el número de rechazos por categoría.
+3. Migra el productor al [nuevo mapeador](event-publishers.md#migrar-el-productor). Conserva la misma identidad al reenviar el mismo hecho. Si dos formatos conviven, deduplica después de normalizar. Dos envíos distintos de contenido idéntico conservan identidades distintas.
+4. Durante una reversión, restaura primero el escritor compatible y conserva la lectura de ambas versiones mientras pueda llegar v2. Retira v1 solo tras migrar todos los productores y agotar la ventana de repetición. Para archivos históricos, conserva el traductor o migra los datos antes de retirarlo.
+
 ### Validación y traducción
 
 El ejemplo recibe el cuerpo ya decodificado como `unknown`. Supone que el emisor está autorizado y usa instantes UTC en el formato canónico de `toISOString()`. Aplica el formato acordado con el productor y valida el origen mediante el mecanismo del proyecto.
@@ -85,12 +94,21 @@ export function parsePaymentApproved(body: unknown): PaymentApproved | null {
   if (!("eventId" in body) || !isNonBlank(body.eventId)) return null;
   if (!("orderId" in body) || !isNonBlank(body.orderId)) return null;
   if (!("paymentId" in body) || !isNonBlank(body.paymentId)) return null;
-  if (!("occurredAt" in body) || !isNonBlank(body.occurredAt)) return null;
+  const version = "version" in body ? body.version : 1;
+  let occurredAt: unknown;
+  if (version === 1 && "occurredAt" in body && !("approvedAt" in body)) {
+    occurredAt = body.occurredAt;
+  } else if (version === 2 && "approvedAt" in body && !("occurredAt" in body)) {
+    occurredAt = body.approvedAt;
+  } else {
+    return null;
+  }
 
-  const date = new Date(body.occurredAt);
-  if (!Number.isFinite(date.getTime()) || date.toISOString() !== body.occurredAt) return null;
+  if (!isNonBlank(occurredAt)) return null;
+  const date = new Date(occurredAt);
+  if (!Number.isFinite(date.getTime()) || date.toISOString() !== occurredAt) return null;
 
-  const { eventId, orderId, paymentId, occurredAt } = body;
+  const { eventId, orderId, paymentId } = body;
   return { type: "PAYMENT_APPROVED", eventId, orderId, paymentId, occurredAt };
 }
 ```
@@ -194,7 +212,22 @@ test("invalid messages never reach the command", async () => {
   }
 });
 
-test("redelivery preserves the committed effect and quarantines a conflicting payload", async () => {
+test("unsupported, ambiguous and incomplete versions never trigger a command", async () => {
+  const consume = createPaymentApprovedConsumer({
+    recordPaymentApproval: async () => { throw new Error("Unexpected command"); },
+  });
+  for (const invalid of [
+    { ...event, version: 3 }, { ...event, version: "1" }, { ...event, version: 2 },
+    { ...event, version: 2, approvedAt: event.occurredAt },
+    { ...event, version: 1, approvedAt: event.occurredAt },
+  ]) {
+    const actions: string[] = [];
+    await consume(deliveryFor(invalid, actions));
+    deepEqual(actions, ["INVALID_EVENT"]);
+  }
+});
+
+test("redelivery across versions preserves one effect and quarantines a conflicting payload", async () => {
   const actions: string[] = [];
   const committed = new Map<string, RecordPaymentApprovalInput>();
   const consume = createPaymentApprovedConsumer({
@@ -215,13 +248,16 @@ test("redelivery preserves the committed effect and quarantines a conflicting pa
     ...deliveryFor(event, actions),
     ack: async () => { throw new Error("Ack lost"); },
   }), /Ack lost/);
-  await consume(deliveryFor(event, actions));
-  await consume(deliveryFor({ ...event, paymentId: "p2" }, actions));
+  const { occurredAt, ...identity } = event;
+  const v2 = { ...identity, version: 2, approvedAt: occurredAt };
+  await consume(deliveryFor(v2, actions));
+  await consume(deliveryFor({ ...event, version: 1 }, actions));
+  await consume(deliveryFor({ ...v2, paymentId: "p2" }, actions));
   equal(committed.size, 1);
   deepEqual(committed.get("e1"), {
     sourceEventId: "e1", orderId: "o1", paymentId: "p1", approvedAt: event.occurredAt,
   });
-  deepEqual(actions, ["SAVED", "ACK", "EVENT_CONFLICT"]);
+  deepEqual(actions, ["SAVED", "ACK", "ACK", "EVENT_CONFLICT"]);
 });
 
 test("retries a temporary failure and isolates conflicting events", async () => {

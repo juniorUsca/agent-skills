@@ -36,6 +36,8 @@ Pagos entrega el evento mediante `payments/infrastructure/outbound/publishers/pa
 
 Define los datos que cruzan el límite. En un backend independiente, expón las operaciones locales desde la API del módulo. Para los mensajes de integración de estos ejemplos se usa `src/contracts/index.ts`, accesible mediante `@/contracts`. Si el otro backend vive en un repositorio distinto, respeta el mecanismo de intercambio acordado entre ambos. Dentro de un monorepo puedes publicar contratos de integración en `packages/contracts/`. Cada backend conserva su propia representación interna.
 
+`src/contracts/index.ts`
+
 ```ts
 export type ChargeRequest = Readonly<{
   orderId: string;
@@ -57,6 +59,15 @@ export type PaymentApproved = Readonly<{
   occurredAt: string;
 }>;
 
+export type PaymentApprovedV2 = Readonly<{
+  type: "PAYMENT_APPROVED";
+  version: 2;
+  eventId: string;
+  paymentId: string;
+  orderId: string;
+  approvedAt: string;
+}>;
+
 export type PaymentRejected = Readonly<{
   type: "PAYMENT_REJECTED";
   eventId: string;
@@ -67,6 +78,8 @@ export type PaymentRejected = Readonly<{
 }>;
 ```
 
+En la [migración del evento de aprobación](event-consumers.md#evolución-de-contratos), `PaymentApproved` conserva el formato original y `PaymentApprovedV2` es una alternativa de transporte. En ambos, el instante representa el mismo hecho. Evita hacer opcionales ambos campos en un tipo común.
+
 Calcula el importe a partir del pedido confirmado. Si se reintenta el mismo cobro, conserva el identificador del intento de acuerdo con el contrato del proveedor. Una respuesta perdida no demuestra que se haya rechazado la operación.
 
 ## Pasarela y publicador
@@ -74,6 +87,8 @@ Calcula el importe a partir del pedido confirmado. Si se reintenta el mismo cobr
 Importa los tipos del contrato anterior desde la entrada pública acordada en el proyecto. Cada módulo conserva su propio puerto. El contrato de transporte distingue los estados que comunica Pagos. El puerto de Pedidos usa `Result` para separar las respuestas aceptadas de los errores que cambian el curso de la operación.
 
 Pedidos dirige una solicitud a Pagos y espera conocer el resultado. Define la operación que necesita en `orders/application/ports/gateways/payment.gateway.ts`. En los fragmentos, `@/contracts` apunta a la entrada pública local de los contratos anteriores. Si el proyecto los comparte mediante un paquete, importa su nombre público. El puerto los vuelve a exportar para que el adaptador dependa de una sola entrada del consumidor.
+
+`application/ports/gateways/payment.gateway.ts`
 
 ```ts
 import type { ChargeRequest, ChargeResponse } from "@/contracts";
@@ -94,6 +109,8 @@ export type PaymentGateway = Readonly<{
 Una respuesta `PENDING` confirma que Pagos conoce el intento y requiere otro paso. `PAYMENT_OUTCOME_UNKNOWN` indica que Pedidos aún no puede saber si Pagos recibió o ejecutó la solicitud. Conserva el `attemptId` para conciliar el resultado sin iniciar un segundo cobro. El rechazo confirmado se identifica con `PAYMENT_REJECTED`. El texto interno del proveedor queda fuera del error público.
 
 Pagos comunica aprobaciones y rechazos mediante `payments/application/ports/publishers/payment-events.publisher.ts`. Ambos mensajes usan el mismo destino y la misma garantía de entrega en este ejemplo. El contrato de rechazo incluye solo un código público. Importa los tipos del contrato anterior.
+
+`src/modules/payments/application/ports/publishers/payment-events.publisher.ts`
 
 ```ts
 import type { PaymentApproved, PaymentRejected } from "@/contracts";
@@ -161,13 +178,13 @@ type PaymentGatewayDependencies = Readonly<{ client: PaymentClient }>;
 
 export function createPaymentGateway({ client }: PaymentGatewayDependencies): PaymentGateway {
   return {
-    async requestCharge(request) {
+    async requestCharge({ orderId, attemptId, amountInCents, currency }) {
       let body: unknown;
       try {
-        body = await client.postCharge(request);
+        body = await client.postCharge({ orderId, attemptId, amountInCents, currency });
       } catch (cause: unknown) {
         if (!client.isResponseLost(cause)) throw cause;
-        return err({ code: "PAYMENT_OUTCOME_UNKNOWN", attemptId: request.attemptId });
+        return err({ code: "PAYMENT_OUTCOME_UNKNOWN", attemptId });
       }
 
       const response = parseChargeResponse(body);
@@ -186,6 +203,8 @@ export function createPaymentGateway({ client }: PaymentGatewayDependencies): Pa
   };
 }
 ```
+
+La pasarela captura los cuatro valores primitivos antes de suspender la ejecución. El cliente recibe un objeto nuevo con los campos públicos. Si el consumidor reutiliza su objeto mientras el envío está en curso, la conciliación conserva el `attemptId` enviado. Para datos anidados, reconstruye también las partes mutables que deban sobrevivir a un `await`.
 
 El bloque `try` cubre solo la llamada de transporte. Una respuesta que viola el contrato produce una excepción. Si el envío pudo llegar a Pagos, conserva el intento para investigarlo antes de repetir la operación, incluso ante un fallo inesperado.
 
@@ -258,6 +277,39 @@ test("malformed responses and unexpected failures propagate as exceptions", asyn
   await rejects(broken.requestCharge(request), cause => cause === failure);
 });
 
+test("sends only the four public charge fields to the client", async () => {
+  const input = { ...request, internalNote: "private" };
+  const gateway = createPaymentGateway({
+    client: {
+      isResponseLost: () => false,
+      postCharge: async body => {
+        deepEqual(body, request);
+        return { status: "APPROVED", paymentId: "p1" };
+      },
+    },
+  });
+  await gateway.requestCharge(input);
+});
+
+test("keeps the sent attempt when the caller reuses the input during a lost response", async () => {
+  const input = { ...request };
+  const lost = new Error("Lost response");
+  const gateway = createPaymentGateway({
+    client: {
+      isResponseLost: cause => cause === lost,
+      postCharge: async body => {
+        deepEqual(body, request);
+        throw lost;
+      },
+    },
+  });
+  const pending = gateway.requestCharge(input);
+  input.attemptId = "a2";
+  deepEqual(await pending, {
+    ok: false, error: { code: "PAYMENT_OUTCOME_UNKNOWN", attemptId: "a1" },
+  });
+});
+
 test("a lost response returns the original attempt for reconciliation", async () => {
   const attempts: string[] = [];
   const responseLost = new Error("Response lost");
@@ -279,6 +331,16 @@ test("a lost response returns the original attempt for reconciliation", async ()
 
 La prueba sustituye el cliente. Comprueba la serialización, los tiempos de espera y las respuestas reales con las pruebas de integración del transporte del proyecto.
 
+## Contratos de salida explícitos
+
+Delimita los datos al salir hacia otra aplicación, el cliente HTTP o el consumidor de una consulta. Construye la respuesta por variante a partir de una lista de campos permitidos. Selecciona también los campos de cada objeto anidado. El tipado estructural admite valores con propiedades adicionales y `Readonly` no congela el objeto en ejecución.
+
+- **Comando remoto.** Captura la identidad del intento antes de la llamada. Usa los mismos valores para enviar, conciliar y registrar el resultado.
+- **Consulta pública.** Entrega una proyección mínima. Si cambias de lector, añade a la prueba un dato privado y compara la respuesta completa.
+- **Evento de integración.** Usa un mapeador por contrato cuando el evento interno contenga más datos. Comprueba el mensaje serializado que recibe el transporte.
+
+Si el propio límite ya construye una salida exacta, reutilízala. Evita copiar un objeto entero con `{ ...record }` o confiar en una conversión de tipos para quitar campos.
+
 ## Traducción y publicación
 
 1. Valida el formato de los datos externos al recibirlos. Una anotación TypeScript no valida el JSON.
@@ -287,7 +349,9 @@ La prueba sustituye el cliente. Comprueba la serialización, los tiempos de espe
 4. Construye el evento de integración con los datos acordados. Coordina la persistencia y la entrega según las garantías del proyecto. Si una caída tras guardar pudiera perder el evento, considera registrar el mensaje pendiente en la misma transacción.
 5. Comprueba el comportamiento ante una segunda entrega y ante mensajes fuera de orden. Un pedido ya pagado no debe generar un segundo cobro.
 
-Al cambiar un contrato, revisa los consumidores y prueba que puedan leer las versiones que coexistirán durante el despliegue. Añadir un valor a un catálogo cerrado también puede romper consumidores. Mantén la traducción de versiones antiguas en el límite.
+Al cambiar una API de solicitud y respuesta, enumera los consumidores y las versiones que coexistirán. Añadir un valor a un catálogo cerrado puede romper un consumidor exhaustivo. Para reemplazar un campo, ofrece primero una representación compatible o una versión paralela. Migra lectores, después escritores, y conserva una ruta de reversión. Si llegan ambos campos con valores incompatibles, rechaza la ambigüedad. Retira la versión antigua cuando hayan migrado sus consumidores y vencido el plazo acordado. Comprueba también los contratos de error, la semántica y las unidades.
+
+Para eventos, prueba además la reproducción de mensajes históricos y la [migración de un mismo hecho entre dos formatos](event-consumers.md#evolución-de-contratos).
 
 ## Qué hacer cuando algo falla
 

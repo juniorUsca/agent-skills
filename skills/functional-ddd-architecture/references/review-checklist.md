@@ -61,9 +61,19 @@ Aplica las comprobaciones relacionadas con el encargo. Distingue un defecto repr
 - [ ] Los fallos inesperados se propagan como excepciones. Ninguna captura genérica los transforma en ausencia, rechazo de negocio o éxito. La respuesta pública oculta el diagnóstico técnico.
 - [ ] Las clases tienen una justificación concreta de integración. El dominio se puede probar sin iniciar servicios externos.
 
+## Identidad y operación
+
+- [ ] Los identificadores incompatibles se distinguen por tipo cuando su confusión sea relevante. Los adaptadores validan los datos al deserializar.
+- [ ] El contexto se crea por ejecución. La autenticación y los permisos limitan también el acceso a los datos. Las pruebas intentan cruzar dos ámbitos.
+- [ ] Registros y trazas excluyen datos privados. Las etiquetas métricas tienen valores acotados. Un fallo de telemetría opcional conserva el resultado original.
+
 ## Integraciones y datos
 
 - [ ] Cada adaptador valida los datos externos y traduce los estados y errores del proveedor. La aplicación distingue rechazo, ausencia, conflicto, fallo técnico y resultado desconocido según el contrato.
+- [ ] Los contratos de salida se comprueban con campos privados adicionales. Al reutilizar la entrada durante una espera se mantiene la identidad del intento enviado.
+- [ ] La unidad de trabajo confirma solo al terminar todo el cambio. Un rechazo o fallo revierte las escrituras. Las llamadas remotas permanecen fuera de la transacción.
+- [ ] Cada proceso prolongado puede reanudarse con su estado, plazo e identidades. Las compensaciones admiten duplicados y contemplan respuestas tardías.
+- [ ] Productor y consumidor conviven durante la migración. Hay criterios de retirada, reversión y tratamiento para versiones desconocidas o históricas.
 - [ ] Las escrituras concurrentes mantienen la invariante. Todas las rutas participan en la misma garantía de escritura.
 - [ ] Los eventos internos se traducen a contratos públicos mínimos. Un cambio no confirmado nunca se comunica como exitoso.
 - [ ] Cuando la entrega es necesaria, el cambio y el mensaje pendiente se confirman juntos o existe una garantía equivalente. Se puede recuperar una caída antes o después del envío. Los duplicados y mensajes atrasados tienen tratamiento explícito.

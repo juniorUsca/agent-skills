@@ -25,10 +25,12 @@ skills/{skill-name}/
 - Write the skill's documentation in Spanish and its code examples and tests in English. For new projects, use kebab-case for folders and file stems, role suffixes for TypeScript files, camelCase for variables and functions, PascalCase for types, and UPPER_SNAKE_CASE for global constants. Respect existing conventions, published contracts and precise domain terms.
 - Put detailed examples and long explanations in `references/`.
 - Use progressive disclosure: link directly from `SKILL.md` to reference files.
+- Run `npm test` at the repository root after changing TypeScript examples. Keep the example tests outside the installed skill. Name the intended file with a backticked path on its own line immediately before each TypeScript block. Use `src/` for paths relative to the backend and module-relative paths in the Orders and Payments walkthroughs.
 - Keep this skill focused on the architecture standard, examples and code review. Exclude project generators and automated structure validators.
 - Prefer TypeScript examples that use functions, immutable data, factories, ports, and pure domain operations.
 - Check all TypeScript examples with `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` enabled. Recommend all three for new projects. Inspect inherited options per app and package before proposing gradual adoption in existing projects.
 - Use project aliases for backend-local shared code and module entry points. Prefer relative paths for nearby files inside a module and public package names across workspaces. Check alias resolution during type checking, execution and tests. Never use aliases to reach another module's private files.
+- Keep identity, access and correlation scoped to each execution. Explicitly project public outputs and capture stable identifiers before asynchronous work. Cover rollback, retries, late events and contract upgrades where applicable.
 - Use `Result<T, E>` for expected errors that need a caller decision, including a known uncertain payment outcome. Reuse the project's equivalent or keep the implementation dependency-free in `src/shared/core/`. Propagate unexpected failures as exceptions and keep technical diagnostics out of public responses.
 - Prefer readable functional code. Use `if`, early returns, and local workflow variables when they are clearer than nested ternaries or expression-heavy pipelines.
 - Use `Readonly` for domain records, but do not add setter-like functions for every simple field update.
