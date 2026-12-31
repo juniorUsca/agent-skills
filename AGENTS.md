@@ -7,7 +7,7 @@ This repository contains an agent skill for building and reviewing TypeScript ba
 The skill lives in:
 
 ```txt
-skills/functional-ddd-architecture/
+skills/typescript-functional-ddd/
 ```
 
 It follows the Agent Skills structure:

@@ -1,5 +1,5 @@
 ---
-name: functional-ddd-architecture
+name: typescript-functional-ddd
 description: Aplica el estándar de diseño guiado por el dominio (DDD) funcional en TypeScript. Úsala para descubrir reglas y contextos delimitados, modelar objetos de valor, entidades y agregados, implementar comandos, consultas, transacciones y eventos idempotentes, o revisar y refactorizar backends independientes y monorepos.
 ---
 

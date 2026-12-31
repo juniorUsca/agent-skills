@@ -1,0 +1,4 @@
+interface:
+  display_name: "DDD funcional con TypeScript"
+  short_description: "Aplica el estándar de DDD funcional con TypeScript"
+  default_prompt: "Usa $typescript-functional-ddd para modelar las reglas de mi dominio en TypeScript mediante tipos, fábricas y transiciones puras."

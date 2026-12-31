@@ -10,7 +10,7 @@ import { buildSync } from "esbuild";
 const require = createRequire(import.meta.url);
 const tsc = require.resolve("typescript/bin/tsc");
 const typeRoots = [dirname(dirname(require.resolve("@types/node/package.json")))];
-const references = resolve(process.argv[2] ?? "skills/functional-ddd-architecture", "references");
+const references = resolve(process.argv[2] ?? "skills/typescript-functional-ddd", "references");
 const read = (file) => readFileSync(join(references, file), "utf8").replaceAll("\r\n", "\n");
 const options = (file) => JSON.parse(read(file).match(/```json\n([\s\S]+?)\n```/)[1]).compilerOptions;
 const strict = options("functional-ddd-guidelines.md");
@@ -125,7 +125,7 @@ function checkExamples(root, layout) {
 
 for (const layout of ["standalone", "workspace-local", "workspace-shared"]) {
   console.log(layout, sources.size, "TypeScript examples");
-  const root = mkdtempSync(join(tmpdir(), "functional-ddd-"));
+  const root = mkdtempSync(join(tmpdir(), "typescript-functional-ddd-"));
   try {
     checkExamples(root, layout);
   } finally {
