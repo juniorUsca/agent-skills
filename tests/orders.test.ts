@@ -269,3 +269,52 @@ test("an injected public query does not need a command or clock", async () => {
   const read = orders.queries.getOrderStatus;
   deepEqual(await read({ orderId: "1" }), { ok: true, value: { id: "1", status: "DRAFT" } });
 });
+
+test("100 interleaved attempts retain the original IDs and exact wire shape", async () => {
+  const unique = new Set<string>();
+  const lost = new Error("lost");
+  const gateway = createPaymentGateway({
+    client: {
+      isResponseLost: (error) => error === lost,
+      postCharge: async (body) => {
+        await Promise.resolve();
+        deepEqual(Object.keys(body).sort(), ["amountInCents", "attemptId", "currency", "orderId"]);
+        unique.add(body.attemptId);
+        throw lost;
+      },
+    },
+  });
+  const input = { orderId: "o", attemptId: "a", amountInCents: 1, currency: "PEN" as const, note: "private" };
+  const pending = Array.from({ length: 100 }, (_, i) => {
+    input.attemptId = "a" + i;
+    return gateway.requestCharge(input);
+  });
+  const answers = await Promise.all(pending);
+  equal(unique.size, 100);
+  answers.forEach((r, i) =>
+    deepEqual(r, { ok: false, error: { code: "PAYMENT_OUTCOME_UNKNOWN", attemptId: "a" + i } }),
+  );
+});
+
+test("a read result stays independent after the reader mutates its row", async () => {
+  const row = { id: "p1", status: "CONFIRMED" as const, confirmedAt: iso, items: ["private"], version: 1 };
+  const read = createGetOrderStatusQuery({ orderStatusReader: { findStatus: async () => row } });
+  const status = await read({ orderId: "p1" });
+  row.id = "p2";
+  row.confirmedAt = "modified";
+  deepEqual(status, { ok: true, value: { id: "p1", status: "CONFIRMED", confirmedAt: iso } });
+});
+
+test("invalid version types and unknown versions never reach the command", async () => {
+  const { occurredAt, ...identity } = approval;
+  const log: string[] = [];
+  const consume = createPaymentApprovedConsumer({
+    recordPaymentApproval: async () => {
+      throw Error("Unexpected write");
+    },
+  });
+  for (const version of [null, undefined, "2", 3, {}, true]) {
+    await consume({ ...observedDelivery(log), body: { ...identity, version, approvedAt: occurredAt } });
+  }
+  deepEqual(log, Array(6).fill("INVALID_EVENT"));
+});
