@@ -1,16 +1,7 @@
 {
-  "name": "agent-skill-bun-pnpm-ddd",
+  "name": "functional-ddd-architecture",
   "version": "1.0.0",
   "private": true,
-  "description": "Agent skill for Bun/pnpm TypeScript monorepos with functional DDD, Postgres by default, and configurable persistence.",
-  "license": "MIT",
-  "type": "module",
-  "scripts": {
-    "generate:example:bun": "node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs --target ./tmp/example-bun --package-manager bun --database postgres --backends commerce,payments --frontend frontend",
-    "generate:example:pnpm": "node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs --target ./tmp/example-pnpm --package-manager pnpm --database postgres --backends commerce,payments --frontend frontend",
-    "generate:example:sqlserver": "node skills/bun-pnpm-ddd-architecture/scripts/generate-structure.mjs --target ./tmp/example-sqlserver --package-manager pnpm --database sqlserver --backends commerce,payments --frontend frontend",
-    "validate:example:bun": "node skills/bun-pnpm-ddd-architecture/scripts/validate-structure.mjs --target ./tmp/example-bun",
-    "validate:example:pnpm": "node skills/bun-pnpm-ddd-architecture/scripts/validate-structure.mjs --target ./tmp/example-pnpm",
-    "validate:example:sqlserver": "node skills/bun-pnpm-ddd-architecture/scripts/validate-structure.mjs --target ./tmp/example-sqlserver"
-  }
+  "description": "Estándar de DDD funcional con TypeScript para backends independientes y monorepos.",
+  "license": "MIT"
 }
